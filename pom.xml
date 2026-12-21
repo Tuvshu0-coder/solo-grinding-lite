@@ -2,7 +2,8 @@
 <!--
   Solo Grinding, Java web version (Servlet + JSP + JDBC, the same stack as Lesson 10).
   Open this "java" folder in IntelliJ; Maven downloads the libraries below.
-  Run server.WebLauncher, then open http://localhost:8080/
+  Run server.WebLauncher: it starts the app and opens it in its own window.
+  Build the Windows app with build-app.ps1.
 -->
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
@@ -21,11 +22,11 @@
     </properties>
 
     <dependencies>
-        <!-- JDBC driver for MySQL, the database of this version -->
+        <!-- H2: the database is one file on this computer, no database server needed -->
         <dependency>
-            <groupId>com.mysql</groupId>
-            <artifactId>mysql-connector-j</artifactId>
-            <version>8.4.0</version>
+            <groupId>com.h2database</groupId>
+            <artifactId>h2</artifactId>
+            <version>2.3.232</version>
         </dependency>
 
         <!-- bcrypt password hashing; reads the $2a$ hashes the original app stored -->
@@ -81,7 +82,21 @@
     </dependencies>
 
     <build>
+        <finalName>solo-grinding</finalName>
         <plugins>
+            <!-- mvn package puts the libraries in target/dependency, for build-app.ps1 -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-dependency-plugin</artifactId>
+                <version>3.8.1</version>
+                <executions>
+                    <execution>
+                        <phase>package</phase>
+                        <goals><goal>copy-dependencies</goal></goals>
+                        <configuration><includeScope>runtime</includeScope></configuration>
+                    </execution>
+                </executions>
+            </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>

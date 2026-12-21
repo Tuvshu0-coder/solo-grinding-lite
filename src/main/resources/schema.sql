@@ -1,7 +1,7 @@
--- Solo Grinding database schema (MySQL). Same tables and columns as the Next.js app's Prisma
+-- Solo Grinding database schema (H2 in MySQL mode). Same tables and columns as the Next.js app's Prisma
 -- schema. Dates are stored as epoch milliseconds (BIGINT), booleans as 0/1.
 -- Run by service.DbSetup on every start; IF NOT EXISTS leaves existing tables alone.
--- utf8mb4_0900_bin = case-sensitive: "Bob" and "bob" are different usernames.
+-- H2 compares text case-sensitively: "Bob" and "bob" are different usernames.
 -- Parent tables come first because of the foreign keys.
 
 CREATE TABLE IF NOT EXISTS `Level` (
@@ -11,7 +11,7 @@ CREATE TABLE IF NOT EXISTS `Level` (
 );
 CREATE TABLE IF NOT EXISTS `User` (
     `id` INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
-    `username` VARCHAR(64) COLLATE utf8mb4_0900_bin NOT NULL,
+    `username` VARCHAR(64) NOT NULL,
     `password` VARCHAR(100) NOT NULL,
     `role` VARCHAR(16) NOT NULL DEFAULT 'STUDENT',
     `levelId` INT NOT NULL DEFAULT 1,
@@ -27,7 +27,7 @@ CREATE TABLE IF NOT EXISTS `User` (
     FOREIGN KEY (`levelId`) REFERENCES `Level` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE
 );
 CREATE TABLE IF NOT EXISTS `Session` (
-    `id` VARCHAR(64) COLLATE utf8mb4_0900_bin NOT NULL PRIMARY KEY,
+    `id` VARCHAR(64) NOT NULL PRIMARY KEY,
     `userId` INT NOT NULL,
     `expiresAt` BIGINT NOT NULL,
     FOREIGN KEY (`userId`) REFERENCES `User` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
@@ -101,7 +101,7 @@ CREATE TABLE IF NOT EXISTS `UserAchievement` (
 CREATE TABLE IF NOT EXISTS `Guild` (
     `id` INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
     `name` TEXT NOT NULL,
-    `inviteCode` VARCHAR(64) COLLATE utf8mb4_0900_bin NOT NULL,
+    `inviteCode` VARCHAR(64) NOT NULL,
     `createdAt` BIGINT NOT NULL,
     UNIQUE KEY `Guild_inviteCode_key` (`inviteCode`)
 );

@@ -77,7 +77,7 @@ public class UserDAO extends BaseDAO {
 
     /** After the admin edits levels: every user gets the highest level their XP reaches. */
     public void recomputeAllLevels() throws SQLException {
-        update("UPDATE User SET levelId = COALESCE((SELECT l.id FROM Level l WHERE l.minXp <= User.totalXp "
+        update("UPDATE User u SET u.levelId = COALESCE((SELECT l.id FROM Level l WHERE l.minXp <= u.totalXp "
                 + "ORDER BY l.id DESC LIMIT 1), 1)");
     }
 
@@ -105,7 +105,7 @@ public class UserDAO extends BaseDAO {
         String sql = "SELECT u.*, l.`rank` AS `rank`, g.name AS guildName FROM User u "
                 + "LEFT JOIN Level l ON l.id = u.levelId "
                 + "LEFT JOIN GuildMember gm ON gm.userId = u.id LEFT JOIN Guild g ON g.id = gm.guildId "
-                + "WHERE u.role = 'STUDENT' AND u.username COLLATE utf8mb4_0900_ai_ci LIKE ? " // search ignores case
+                + "WHERE u.role = 'STUDENT' AND LOWER(u.username) LIKE LOWER(?) " // search ignores case
                 + "ORDER BY u.totalXp DESC LIMIT 200";
         List<User> list = new ArrayList<>();
         try (PreparedStatement ps = prepare(sql, like); ResultSet rs = ps.executeQuery()) {

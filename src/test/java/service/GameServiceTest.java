@@ -58,10 +58,7 @@ class GameServiceTest {
     static void freshDatabase() throws Exception {
         DBManager.useTestDatabase();
         try (Connection con = DBManager.getConnection(); Statement st = con.createStatement()) {
-            String name = con.getCatalog();
-            if (!name.endsWith("_test")) throw new IllegalStateException("Refusing to wipe \"" + name + "\": testUrl must end in _test");
-            st.executeUpdate("DROP DATABASE `" + name + "`");
-            st.executeUpdate("CREATE DATABASE `" + name + "`");
+            st.executeUpdate("DROP ALL OBJECTS"); // in-memory test database, never the real file
         }
         DbSetup.ensure(); // creates the tables from schema.sql
     }
@@ -230,7 +227,7 @@ class GameServiceTest {
     }
 
     @Test
-    void mysqlKeepsOldBehaviour() throws Exception {
+    void databaseKeepsOldBehaviour() throws Exception {
         String name = "CaseUser" + System.nanoTime() % 100000;
         read(con -> { new UserDAO(con).insert(name, "x", "STUDENT", NOW); return null; });
         assertNull(read(con -> new UserDAO(con).findByUsername(name.toLowerCase()))); // logins are case-sensitive

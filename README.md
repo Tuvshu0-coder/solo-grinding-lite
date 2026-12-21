@@ -1,36 +1,33 @@
 # Solo Grinding Lite
 
-A study-quest site (tasks, XP, levels, daily quests, guilds, character shop, pomodoro) built with
-**Java Servlets + JSP + JDBC** and **MySQL**. This is the lite edition: no AI homework check and no
-AI quiz, so a homework task is finished with the normal **Done** button like any other task.
+A study-quest app (tasks, XP, levels, daily quests, guilds, character shop, pomodoro) built with
+**Java Servlets + JSP + JDBC**. It runs on your own computer like a desktop app: no server, no
+account online. Your data is one database file (H2) in `%APPDATA%\SoloGrinding`. This is the lite
+edition: no AI homework check and no AI quiz.
 
-## Put it online for free (Render + Aiven)
+## Build and install the app (Windows)
 
-1. **Database (Aiven):** sign up at aiven.io, create a **MySQL** service on the **Free** plan.
-   On its Overview page copy the **Host**, **Port**, **User** (`avnadmin`) and **Password**.
-2. **Website (Render):** sign up at render.com with GitHub, **New > Web Service**, pick this
-   repository. Render finds the `Dockerfile` by itself. Choose the **Free** instance.
-3. Under **Environment** add three variables:
-   - `DB_URL` = `jdbc:mysql://HOST:PORT/solo_grinding?createDatabaseIfNotExist=true&sslMode=REQUIRED`
-   - `DB_USER` = `avnadmin`
-   - `DB_PASSWORD` = the Aiven password
-4. **Create Web Service**. The first build takes a few minutes. Your link looks like
-   `https://solo-grinding-lite.onrender.com`. The tables, levels, quests and the admin account are
-   created on the first start.
-5. **Log in as admin / admin123 and change that password right away**: the site is public now.
+Needs a JDK 21 or newer (it includes `jpackage`). Maven is not needed: `mvnw.cmd` downloads it.
 
-The free website sleeps after about 15 minutes with no visitors; the next visit wakes it in
-about a minute. Nothing is lost: the data lives in Aiven, not on Render.
+1. In PowerShell, in this folder: `.\build-app.ps1`
+2. Open `target\dist\SoloGrinding\SoloGrinding.exe`. Copy the whole `SoloGrinding` folder wherever
+   you like (e.g. `C:\Programs`) and pin the exe to Start or the taskbar.
+   For a real installer with a Start-menu shortcut, install the WiX Toolset and run
+   `.\build-app.ps1 -Installer`.
+3. The app opens in its own window. Admin login: **admin / admin123**. A tray icon (bottom right)
+   has **Open** and **Quit**; closing the window keeps the app running until you Quit.
 
-## Run it on your own computer (IntelliJ)
+**Back up** your data by copying `%APPDATA%\SoloGrinding\solo-grinding.mv.db` while the app is quit.
+Only this computer can open the app (it listens on 127.0.0.1:47821 only).
+
+## Run it from IntelliJ
 
 1. **File > Open** this folder. IntelliJ reads `pom.xml` and downloads the libraries.
-2. Copy `db.properties.example` to `db.properties` and type your MySQL password in it.
-3. Open `src/main/java/server/WebLauncher.java`, right-click it, choose **Run 'WebLauncher.main()'**.
-4. Open <http://localhost:8080/>. Admin login: **admin / admin123**.
+2. Open `src/main/java/server/WebLauncher.java`, right-click it, choose **Run 'WebLauncher.main()'**.
+   It uses the same data file as the installed app, so quit one before starting the other.
 
-Tests: right-click `src/test/java`, **Run 'All Tests'** (or `mvn test`). 26 tests cover the game
-rules and the character shop, and run the engine end-to-end. They **wipe and recreate** `solo_grinding_test`.
+Tests: right-click `src/test/java`, **Run 'All Tests'** (or `.\mvnw.cmd test`). 26 tests cover the
+game rules and the character shop, and run the engine end-to-end on a throwaway in-memory database.
 
 ## Pages that need a little JavaScript
 
@@ -44,7 +41,7 @@ rules and the character shop, and run the engine end-to-end. They **wipe and rec
 ## How it is organised (MVC)
 
 ```
-Browser -> AuthFilter -> Servlet (controller) -> Service (game rules) -> DAO (SQL) -> MySQL
+Browser -> AuthFilter -> Servlet (controller) -> Service (game rules) -> DAO (SQL) -> H2 file
                             |  request.setAttribute(...)
                             +-> forward -> JSP (view) -> HTML
 ```
@@ -55,7 +52,7 @@ Browser -> AuthFilter -> Servlet (controller) -> Service (game rules) -> DAO (SQ
 | `dao` | All SQL. `BaseDAO` is the parent with the shared helpers; one DAO per table group |
 | `service` | Game rules that need several DAOs: `GameService` (XP, quests, streaks, achievements, levels), `GuildService`, `AuthService`, `DbSetup` |
 | `servlet` | Controllers. `BaseServlet` is the parent of all of them; `AuthFilter` checks the login on every request |
-| `util` | `DBManager` (connection + transactions), `Rules` (the rules as pure functions), `MnTime` (Mongolia time) |
+| `util` | `DBManager` (where the data file is, connection + transactions), `Rules` (the rules as pure functions), `MnTime` (Mongolia time) |
 | `web` | Helpers the JSPs call as `${sg:...}`: pixel-art sprites, progress bars, dates |
 | `src/main/webapp/WEB-INF/views` | JSP pages; `tags/` holds reusable pieces (page title, dialog, message box ...) |
 
@@ -71,7 +68,7 @@ Browser -> AuthFilter -> Servlet (controller) -> Service (game rules) -> DAO (SQ
 
 ## Security
 
-Passwords are bcrypt hashes. The login is a random session id in an HttpOnly, SameSite=Lax cookie
+The app only accepts connections from this computer. Passwords are bcrypt hashes. The login is a random session id in an HttpOnly, SameSite=Lax cookie
 (also blocks forms posted from other sites). All SQL uses `PreparedStatement`. All user text in
 JSPs goes through `<c:out>`, so names like `<script>` are shown, not run.
 

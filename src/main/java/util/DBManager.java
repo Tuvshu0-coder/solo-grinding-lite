@@ -4,71 +4,42 @@
 // constructor. That lets one action (e.g. finishing a task: XP + quests + achievements + level)
 // run several DAOs inside ONE transaction, so it is all saved or none of it is.
 //
-// The MySQL address, user and password come from db.properties (see db.properties.example).
-// That file is not committed to Git, so your password never leaves your computer.
-// On a server (Render) there is no db.properties: set DB_URL, DB_USER and DB_PASSWORD instead.
+// The database is an H2 file on this computer (no database server): see dataDir().
 package util;
 
-import java.io.IOException;
-import java.io.Reader;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.sql.Connection;
 import java.sql.DriverManager;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.util.Properties;
+import java.util.concurrent.locks.ReentrantLock;
 
 public final class DBManager {
 
-    private static final int LOCK_WAIT_SECONDS = 10;
+    // MySQL mode keeps the MySQL SQL in the DAOs working; the identifier settings let
+    // `User` and User mean the same table, and NON_KEYWORDS lets columns be called rank, value...
+    private static final String OPTIONS = ";MODE=MySQL;DATABASE_TO_LOWER=TRUE;CASE_INSENSITIVE_IDENTIFIERS=TRUE"
+            + ";NON_KEYWORDS=USER,VALUE,RANK,ROLE";
 
-    private static volatile Properties settings;
-    private static volatile String urlOverride;
+    /** One writer at a time, so two requests can never both "check, then insert" (duplicate daily quests...). */
+    private static final ReentrantLock WRITER = new ReentrantLock();
+
+    private static volatile String url = "jdbc:h2:file:" + dataDir().resolve("solo-grinding") + OPTIONS;
 
     private DBManager() {}
 
-    /** Reads db.properties (or the file named by -Dsg.db.config) once; on a server, the DB_* variables. */
-    private static Properties settings() throws SQLException {
-        if (settings == null && System.getenv("DB_URL") != null) {
-            Properties p = new Properties();
-            p.setProperty("url", System.getenv("DB_URL"));
-            p.setProperty("user", System.getenv().getOrDefault("DB_USER", ""));
-            p.setProperty("password", System.getenv().getOrDefault("DB_PASSWORD", ""));
-            settings = p;
-        }
-        if (settings == null) {
-            Path file = Path.of(System.getProperty("sg.db.config", "db.properties"));
-            Properties p = new Properties();
-            try (Reader in = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
-                p.load(in);
-            } catch (IOException e) {
-                throw new SQLException("Cannot read " + file.toAbsolutePath()
-                        + ". Copy db.properties.example to db.properties and set your MySQL password.", e);
-            }
-            settings = p;
-        }
-        return settings;
+    /** Where the app keeps its data: %APPDATA%\SoloGrinding on Windows, ~/.solo-grinding elsewhere. */
+    public static Path dataDir() {
+        String appData = System.getenv("APPDATA");
+        return appData != null ? Path.of(appData, "SoloGrinding") : Path.of(System.getProperty("user.home"), ".solo-grinding");
     }
 
-
-    private static String required(String key) throws SQLException {
-        String value = settings().getProperty(key);
-        if (value == null) throw new SQLException("db.properties has no \"" + key + "\" line.");
-        return value;
-    }
-
-    /** Tests switch to the throwaway database named by "testUrl". */
-    public static void useTestDatabase() throws SQLException {
-        urlOverride = required("testUrl");
+    /** Tests switch to a throwaway in-memory database. */
+    public static void useTestDatabase() {
+        url = "jdbc:h2:mem:solo_grinding_test;DB_CLOSE_DELAY=-1" + OPTIONS;
     }
 
     public static Connection getConnection() throws SQLException {
-        String url = urlOverride != null ? urlOverride : required("url");
-        // shortcut: a new connection per request; add a connection pool if many people use the site at once.
-        Connection con = DriverManager.getConnection(url, required("user"), required("password"));
+        Connection con = DriverManager.getConnection(url, "sa", "");
         con.setTransactionIsolation(Connection.TRANSACTION_READ_COMMITTED);
         return con;
     }
@@ -88,8 +59,8 @@ public final class DBManager {
 
     /** Runs work inside one transaction: commit if it finishes, roll back if anything throws. */
     public static <T> T transaction(Work<T> work) throws SQLException {
+        WRITER.lock(); // shortcut: a lock inside this program only; fine because the app is the only user of its file
         try (Connection con = getConnection()) {
-            lockWriter(con);
             con.setAutoCommit(false);
             try {
                 T result = work.run(con);
@@ -99,19 +70,8 @@ public final class DBManager {
                 con.rollback();
                 throw e;
             }
-        } // closing the connection releases the lock, after the commit
-    }
-
-    /**
-     * Only one transaction at a time per database, so two requests can never both "check, then insert"
-     * (duplicate daily quests, passing the daily XP cap). MySQL does not guarantee this by itself.
-     */
-    private static void lockWriter(Connection con) throws SQLException {
-        try (PreparedStatement ps = con.prepareStatement("SELECT GET_LOCK(CONCAT('sg.', DATABASE()), ?)")) {
-            ps.setInt(1, LOCK_WAIT_SECONDS);
-            try (ResultSet rs = ps.executeQuery()) {
-                if (!rs.next() || rs.getInt(1) != 1) throw new SQLException("The database is busy. Try again.");
-            }
+        } finally {
+            WRITER.unlock();
         }
     }
 }
