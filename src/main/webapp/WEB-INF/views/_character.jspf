@@ -1,0 +1,72 @@
+<%-- The character editor, shared by /welcome and /character (CharacterServlet fills the attributes).
+     Every choice is a link; data-soft lets /js/nav.js redraw it without jumping to the top. --%>
+<div class="grid grid-cols-1 items-start gap-8 md:grid-cols-[auto_minmax(0,1fr)]">
+  <%-- ---------- preview ---------- --%>
+  <section class="panel w-full md:sticky md:top-6 md:w-[236px]" aria-label="Your character">
+    <div class="stage">${sg:preview(look)}</div>
+    <div class="mt-3 flex items-center justify-between gap-3">
+      <span class="muted">Coins</span>
+      <span class="flex items-center gap-2">${sg:coin(2)}${sg:num(user.coins)}</span>
+    </div>
+    <c:if test="${not empty unpaid}">
+      <p class="mt-3 mb-0 text-[var(--rose-dark)]">Trying on: <c:out value="${unpaid}" />. Buy it first to save.</p>
+    </c:if>
+    <form method="post" action="${ctx}/character/save" data-soft>
+      <input type="hidden" name="look" value="<c:out value='${look}' />">
+      <button class="btn mt-4 w-full" ${empty unpaid ? '' : 'disabled'}>${mode == 'welcome' ? 'Start' : 'Save'}</button>
+    </form>
+  </section>
+
+  <%-- ---------- options ---------- --%>
+  <section class="panel min-w-0">
+    <nav class="mb-5 flex flex-wrap gap-2" aria-label="Categories">
+      <c:forEach var="t" items="${tabs}">
+        <a href="<c:out value='${t.href}' />" class="${t.on ? 'btn' : 'btn-sec'}" ${t.on ? 'aria-current="true"' : ''} data-soft data-key="tab-${t.key}">${t.label}</a>
+      </c:forEach>
+    </nav>
+
+    <c:if test="${not empty cards}">
+      <div class="grid grid-cols-[repeat(auto-fill,minmax(128px,1fr))] gap-4">
+        <c:forEach var="card" items="${cards}">
+          <a href="<c:out value='${card.href}' />" class="pick no-underline ${card.on ? 'on' : ''}" ${card.on ? 'aria-current="true"' : ''} data-soft data-key="item-${card.key}">
+            <span class="pick-art">${card.art}</span>
+            <span class="text-center">${card.name}</span>
+            <c:if test="${not card.none}">
+              <span class="muted flex items-center gap-2">
+                <c:choose>
+                  <c:when test="${card.price == 0}">Free</c:when>
+                  <c:when test="${card.mine}">Owned</c:when>
+                  <c:otherwise>${sg:icon('lock', 2, 'gray')}${sg:coin(1)}${card.price}</c:otherwise>
+                </c:choose>
+              </span>
+            </c:if>
+          </a>
+        </c:forEach>
+      </div>
+    </c:if>
+
+    <c:forEach var="group" items="${swatches}" varStatus="g">
+      <fieldset class="m-0 mb-5 border-0 p-0 ${empty cards ? '' : 'mt-6'}">
+        <legend class="label mb-2">${group.label}: <span class="muted">${group.chosen}</span></legend>
+        <div class="flex flex-wrap gap-3">
+          <c:forEach var="s" items="${group.list}">
+            <a href="<c:out value='${s.href}' />" class="swatch ${s.on ? 'on' : ''}" style="display: block; background: ${s.hex}" title="${s.name}" aria-label="${s.name}" ${s.on ? 'aria-current="true"' : ''} data-soft data-key="swatch-${g.index}-${s.name}"></a>
+          </c:forEach>
+        </div>
+      </fieldset>
+    </c:forEach>
+
+    <c:if test="${not empty forSale}">
+      <div class="dialog mt-5 flex flex-wrap items-center justify-between gap-4">
+        <span class="flex items-center gap-2">${forSale.name} — ${sg:coin(2)} ${forSale.price}</span>
+        <c:if test="${user.coins < forSale.price}"><span>${forSale.price - user.coins} more coins needed</span></c:if>
+        <form method="post" action="${ctx}/character/buy" data-soft>
+          <input type="hidden" name="item" value="${forSale.id}">
+          <input type="hidden" name="tab" value="${tab}">
+          <input type="hidden" name="look" value="<c:out value='${look}' />">
+          <button class="btn-buy" ${user.coins < forSale.price ? 'disabled' : ''}>Buy</button>
+        </form>
+      </div>
+    </c:if>
+  </section>
+</div>

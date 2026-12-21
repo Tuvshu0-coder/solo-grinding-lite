@@ -1,0 +1,8 @@
+# Copy this file to db.properties and type your MySQL password after "password=".
+# db.properties is ignored by Git. If the password contains a backslash, write it twice (\\).
+url=jdbc:mysql://localhost:3306/solo_grinding?createDatabaseIfNotExist=true
+# The tests DELETE and recreate this database, so its name must end in _test.
+testUrl=jdbc:mysql://localhost:3306/solo_grinding_test?createDatabaseIfNotExist=true
+user=root
+password=
+

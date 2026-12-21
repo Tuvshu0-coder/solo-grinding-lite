@@ -1,0 +1,8 @@
+  </div>
+  <c:if test="${not user.admin}"><%@ include file="/WEB-INF/views/_pomodoro.jspf" %></c:if>
+  </main>
+</div>
+<c:if test="${not user.admin}"><script src="${ctx}/js/pomodoro.js?v=${applicationScope.v}"></script></c:if>
+<script src="${ctx}/js/nav.js?v=${applicationScope.v}"></script>
+</body>
+</html>

@@ -1,0 +1,95 @@
+/* Stylesheet source for the Java version. It reuses the site's stylesheet (pixel frames, palette,
+   components) and adds the fonts. Tailwind scans the JSP/JS files for the classes they use and
+   writes plain CSS to src/main/webapp/css/app.css (committed, so running the app needs no Node).
+   Rebuild after changing classes in a JSP:   npm run css:java   (from the repository root) */
+@import "../../src/app/globals.css";
+@source "../src/main/webapp";
+
+@font-face {
+  font-family: "Frick"; /* regular text, SIL Open Font License: see webapp/fonts/Frick-OFL.txt */
+  src: url("/fonts/Frick0.3-Regular.woff2") format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: "Super Mario 256"; /* big text: see webapp/fonts/SuperMario256-LICENSE.txt */
+  src: url("/fonts/SuperMario256.ttf") format("truetype");
+  font-display: swap;
+  unicode-range: U+0020-0025, U+0027-005F, U+0061-007A, U+007C, U+00A0, U+2019, U+201D;
+}
+@font-face {
+  font-family: "Departure Mono"; /* fills missing characters, SIL OFL: see webapp/fonts/DepartureMono-OFL.txt */
+  src: url("/fonts/DepartureMono-Regular.woff2") format("woff2");
+  font-display: block;
+}
+/* Mongolian (Cyrillic) text: Fira Sans Extra Condensed Bold, SIL OFL: see webapp/fonts/FiraSansExtraCondensed-OFL.txt.
+   "Mongol" covers only Cyrillic, so it sits first in --font-text and Latin text keeps Frick.
+   "Fira Sans Extra Condensed" covers Latin too: the AI quiz uses it for all of its text. */
+@font-face {
+  font-family: "Mongol";
+  src: url("/fonts/FiraSansExtraCondensed-Bold-cyrillic.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: "Mongol";
+  src: url("/fonts/FiraSansExtraCondensed-Bold-cyrillic-ext.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+@font-face {
+  font-family: "Fira Sans Extra Condensed";
+  src: url("/fonts/FiraSansExtraCondensed-Bold-cyrillic.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: "Fira Sans Extra Condensed";
+  src: url("/fonts/FiraSansExtraCondensed-Bold-cyrillic-ext.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+@font-face {
+  font-family: "Fira Sans Extra Condensed";
+  src: url("/fonts/FiraSansExtraCondensed-Bold-latin.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* AI quiz: no pixel fonts, every piece of text (titles, buttons, inputs) in Fira Sans Extra Condensed Bold */
+.quiz-plain, .quiz-plain * {
+  font-family: "Fira Sans Extra Condensed", sans-serif !important;
+  font-weight: 700;
+}
+:root {
+  --font-text: "Mongol", "Frick";
+  --font-title: "Super Mario 256";
+  --font-pixel: "Departure Mono";
+}
+/* Dashboard week calendar: Google Calendar's week view in pixel style. Day columns split by dashed lines,
+   today's date in a butter square, deadlines as chips with a colour bar: violet = later, butter = < 24 h, rose = late. */
+.cal-day { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 12px; padding: 10px 0; min-width: 0; }
+.cal-day + .cal-day { background: repeating-linear-gradient(90deg, var(--line) 0 4px, transparent 4px 8px) left top / 100% 2px no-repeat; }
+.cal-day.empty { display: none; }
+.cal-date { display: flex; flex-direction: column; align-items: center; line-height: 1.2; }
+.cal-num { display: grid; place-items: center; min-width: 44px; height: 44px; font-family: var(--font-title); font-size: 26px; }
+.cal-day.today .cal-num { background: var(--butter); box-shadow: inset 0 0 0 2px var(--ink), 3px 3px 0 var(--ink); }
+.cal-day.today .cal-date .muted { color: var(--ink); }
+.cal-ev { display: grid; padding: 4px 8px 4px 12px; color: var(--ink); text-decoration: none; background: var(--violet-light);
+  box-shadow: inset 4px 0 0 var(--violet), inset 0 0 0 2px var(--ink); line-height: 1.25; }
+.cal-ev:hover, .cal-ev:focus-visible { box-shadow: inset 4px 0 0 var(--violet), inset 0 0 0 2px var(--ink), 3px 3px 0 var(--ink); }
+.cal-ev.soon { background: var(--butter); box-shadow: inset 4px 0 0 var(--butter-dark), inset 0 0 0 2px var(--ink); }
+.cal-ev.late { background: var(--rose); box-shadow: inset 4px 0 0 var(--rose-dark), inset 0 0 0 2px var(--ink); }
+.cal-title { overflow-wrap: anywhere; }
+.cal-time, .cal-sub { font-size: 18px; }
+.cal-sub { opacity: .75; }
+.cal-none { font-size: 18px; }
+@media (min-width: 64rem) { /* lg: seven columns, like the desktop week view */
+  .cal-day, .cal-day.empty { display: flex; flex-direction: column; gap: 10px; padding: 4px 8px 12px; min-height: 220px; }
+  .cal-day + .cal-day { background: repeating-linear-gradient(180deg, var(--line) 0 4px, transparent 4px 8px) left top / 2px 100% no-repeat; }
+  .cal-day.today { background-color: color-mix(in srgb, var(--butter) 18%, transparent); }
+  .cal-none { display: none; }
+}
