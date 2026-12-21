@@ -23,7 +23,8 @@ public final class DBManager {
     /** One writer at a time, so two requests can never both "check, then insert" (duplicate daily quests...). */
     private static final ReentrantLock WRITER = new ReentrantLock();
 
-    private static volatile String url = "jdbc:h2:file:" + dataDir().resolve("solo-grinding") + OPTIONS;
+    // DB_CLOSE_DELAY=-1: keep the file open while the app runs; otherwise H2 reopens it on every request (~0.3 s)
+    private static volatile String url = "jdbc:h2:file:" + dataDir().resolve("solo-grinding") + ";DB_CLOSE_DELAY=-1" + OPTIONS;
 
     private DBManager() {}
 

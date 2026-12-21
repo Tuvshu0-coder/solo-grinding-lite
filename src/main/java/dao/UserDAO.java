@@ -90,28 +90,22 @@ public class UserDAO extends BaseDAO {
         update("UPDATE User SET streak = 0 WHERE streak > 0 AND (lastActiveDate IS NULL OR lastActiveDate < ?)", yesterday);
     }
 
-    public void setGuildLeftAt(int userId, Instant at) throws SQLException {
-        update("UPDATE User SET guildLeftAt = ? WHERE id = ?", at, userId);
-    }
-
     public void setSuspended(int userId, boolean suspended) throws SQLException {
         update("UPDATE User SET isSuspended = ? WHERE id = ?", suspended, userId);
     }
 
-    /** Admin list: students whose name contains `query`, most XP first, with their guild name. */
+    /** Admin list: students whose name contains `query`, most XP first. */
     public List<User> findStudents(String query) throws SQLException {
         // Escape % and _ so they are searched literally, not used as LIKE wildcards.
         String like = "%" + query.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%";
-        String sql = "SELECT u.*, l.`rank` AS `rank`, g.name AS guildName FROM User u "
+        String sql = "SELECT u.*, l.`rank` AS `rank` FROM User u "
                 + "LEFT JOIN Level l ON l.id = u.levelId "
-                + "LEFT JOIN GuildMember gm ON gm.userId = u.id LEFT JOIN Guild g ON g.id = gm.guildId "
                 + "WHERE u.role = 'STUDENT' AND LOWER(u.username) LIKE LOWER(?) " // search ignores case
                 + "ORDER BY u.totalXp DESC LIMIT 200";
         List<User> list = new ArrayList<>();
         try (PreparedStatement ps = prepare(sql, like); ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
                 User u = map(rs);
-                u.setGuildName(rs.getString("guildName"));
                 list.add(u);
             }
         }
@@ -147,7 +141,7 @@ public class UserDAO extends BaseDAO {
     private static User map(ResultSet rs) throws SQLException {
         User user = new User(rs.getInt("id"), rs.getString("username"), rs.getString("password"), rs.getString("role"),
                 rs.getInt("levelId"), rs.getString("rank"), rs.getInt("totalXp"), rs.getInt("streak"),
-                rs.getString("lastActiveDate"), instant(rs, "guildLeftAt"), bool(rs, "isSuspended"),
+                rs.getString("lastActiveDate"), bool(rs, "isSuspended"),
                 instant(rs, "createdAt"));
         user.setCharacter(rs.getString("avatar"), rs.getInt("coins"));
         return user;

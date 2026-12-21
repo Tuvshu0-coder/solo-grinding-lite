@@ -14,7 +14,6 @@ import java.util.Map;
 import java.util.Set;
 
 import dao.AchievementDAO;
-import dao.GuildDAO;
 import dao.LevelDAO;
 import dao.QuestDAO;
 import dao.TaskDAO;
@@ -25,13 +24,11 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import model.ConditionType;
 import model.GoalType;
-import model.GuildMember;
 import model.Level;
 import model.QuestTemplate;
 import model.TaskStatus;
 import model.TaskType;
 import model.User;
-import service.GuildService;
 import util.DBManager;
 import util.MnTime;
 
@@ -85,7 +82,6 @@ public class AdminServlet extends BaseServlet {
             m.put("Students", (long) users.countStudents(false));
             m.put("Active (7 days)", (long) xp.countActiveUsersSince(now.minus(Duration.ofDays(7))));
             m.put("Suspended", (long) users.countStudents(true));
-            m.put("Guild", (long) new GuildDAO(con).countAll());
             m.put("Tasks finished", (long) tasks.countWithStatus(TaskStatus.DONE));
             m.put("Finished today", (long) tasks.countDoneSince(MnTime.dayStart(MnTime.dayKey(now))));
             m.put("Late (not done)", (long) tasks.countWithStatus(TaskStatus.LATE));
@@ -121,8 +117,6 @@ public class AdminServlet extends BaseServlet {
             users.setSuspended(userId, suspend);
             if (suspend) {
                 users.deleteSessionsOf(userId); // logged out everywhere
-                GuildMember m = new GuildDAO(con).findMembership(userId);
-                if (m != null && m.isLeader()) new GuildService(con).promoteOldest(m.getGuildId(), userId); // rule 20
             }
             return "msg:" + user.getUsername() + (suspend ? " suspended." : " restored.");
         });

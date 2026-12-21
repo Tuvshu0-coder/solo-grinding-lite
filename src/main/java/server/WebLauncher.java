@@ -34,7 +34,7 @@ import util.DBManager;
 public class WebLauncher {
 
     private static final int PORT = Integer.getInteger("port", 47821); // an uncommon port, so it rarely clashes
-    private static final String URL = "http://localhost:" + PORT + "/";
+    private static final String URL = "http://127.0.0.1:" + PORT + "/"; // not localhost: Windows tries IPv6 first, ~0.2 s per connection
 
     public static void main(String[] args) throws Exception {
         if (!portFree()) { // already running: just show it

@@ -5,7 +5,7 @@ public enum XpSource {
     TASK("Task"),
     QUEST("Daily quest"),
     ACHIEVEMENT("Achievement"),
-    GUILD_QUEST("Guild quest"),
+    GUILD_QUEST("Guild quest"), // guilds are gone; kept so old XP history still loads
     AI_QUIZ("AI quiz"),
     QUIZ("Homework quiz");
 

@@ -6,7 +6,7 @@
   <div class="scene-text w-full max-w-[450px]">
     <div class="mb-6 text-center">
       <img src="${ctx}/scene/logo.svg" alt="Solo Grinding" width="152" height="50" class="logo logo-big">
-      <p class="m-0 mt-2">Finish your work early. Level up. Carry your guild.</p>
+      <p class="m-0 mt-2">Finish your work early. Level up.</p>
     </div>
     <h1 class="scene-rule">${login ? 'Log in' : 'Sign up'}</h1>
     <ui:flash />

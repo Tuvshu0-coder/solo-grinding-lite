@@ -18,7 +18,6 @@ CREATE TABLE IF NOT EXISTS `User` (
     `totalXp` INT NOT NULL DEFAULT 0,
     `streak` INT NOT NULL DEFAULT 0,
     `lastActiveDate` VARCHAR(10),
-    `guildLeftAt` BIGINT,
     `isSuspended` BOOLEAN NOT NULL DEFAULT FALSE,
     `createdAt` BIGINT NOT NULL,
     `avatar` TEXT,                      -- used by the Next.js character shop
@@ -98,36 +97,6 @@ CREATE TABLE IF NOT EXISTS `UserAchievement` (
     FOREIGN KEY (`userId`) REFERENCES `User` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
     FOREIGN KEY (`achievementId`) REFERENCES `Achievement` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
 );
-CREATE TABLE IF NOT EXISTS `Guild` (
-    `id` INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
-    `name` TEXT NOT NULL,
-    `inviteCode` VARCHAR(64) NOT NULL,
-    `createdAt` BIGINT NOT NULL,
-    UNIQUE KEY `Guild_inviteCode_key` (`inviteCode`)
-);
-CREATE TABLE IF NOT EXISTS `GuildMember` (
-    `guildId` INT NOT NULL,
-    `userId` INT NOT NULL,
-    `role` VARCHAR(16) NOT NULL DEFAULT 'MEMBER',
-    `joinedAt` BIGINT NOT NULL,
-    PRIMARY KEY (`guildId`, `userId`),
-    UNIQUE KEY `GuildMember_userId_key` (`userId`),
-    FOREIGN KEY (`guildId`) REFERENCES `Guild` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
-    FOREIGN KEY (`userId`) REFERENCES `User` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-);
-CREATE TABLE IF NOT EXISTS `GuildQuest` (
-    `id` INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
-    `guildId` INT NOT NULL,
-    `title` TEXT NOT NULL,
-    `goalType` VARCHAR(20) NOT NULL,
-    `taskType` VARCHAR(16),
-    `targetValue` INT NOT NULL,
-    `progress` INT NOT NULL DEFAULT 0,
-    `weekStart` VARCHAR(10) NOT NULL,
-    `isCompleted` BOOLEAN NOT NULL DEFAULT FALSE,
-    UNIQUE KEY `GuildQuest_guildId_weekStart_key` (`guildId`, `weekStart`),
-    FOREIGN KEY (`guildId`) REFERENCES `Guild` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-);
 -- Next.js character shop purchases (the Java pages don't use this table yet).
 CREATE TABLE IF NOT EXISTS `OwnedItem` (
     `userId` INT NOT NULL,
@@ -136,3 +105,8 @@ CREATE TABLE IF NOT EXISTS `OwnedItem` (
     PRIMARY KEY (`userId`, `itemId`),
     FOREIGN KEY (`userId`) REFERENCES `User` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
 );
+-- Guilds were removed: clear them out of data files made by older versions.
+DROP TABLE IF EXISTS `GuildQuest`;
+DROP TABLE IF EXISTS `GuildMember`;
+DROP TABLE IF EXISTS `Guild`;
+ALTER TABLE `User` DROP COLUMN IF EXISTS `guildLeftAt`;

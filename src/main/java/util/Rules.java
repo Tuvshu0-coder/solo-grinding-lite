@@ -17,10 +17,6 @@ public final class Rules {
     public static final Duration DEADLINE_MIN = Duration.ofHours(3);       // rule 3
     public static final Duration DEADLINE_MAX = Duration.ofDays(30);       // rule 3
     public static final Duration DEADLINE_EDIT_MIN_LEFT = Duration.ofHours(24); // rule 4
-    public static final int GUILD_MAX_MEMBERS = 30;                        // rule 15
-    public static final Duration GUILD_COOLDOWN = Duration.ofDays(7);      // rule 16
-    public static final int GUILD_QUEST_PER_MEMBER = 3;                    // rule 18
-    public static final int GUILD_QUEST_REWARD = 50;                       // rule 19
     public static final int DAILY_QUEST_COUNT = 3;                         // rule 11
 
     private Rules() {}
@@ -91,10 +87,6 @@ public final class Rules {
         return 1;
     }
 
-    /** Rule 18: the smallest allowed guild quest target. */
-    public static int minGuildQuestTarget(int memberCount) {
-        return Math.max(1, memberCount) * GUILD_QUEST_PER_MEMBER;
-    }
 
     public static String multiplierLabel(Double m) {
         if (m == null) return "—";

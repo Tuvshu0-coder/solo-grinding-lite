@@ -11,7 +11,6 @@ public class CompleteResult {
     private final List<String> questsCompleted = new ArrayList<>();
     private final List<String> achievementsUnlocked = new ArrayList<>();
     private Integer leveledUpTo;
-    private boolean guildQuestCompleted;
 
     public CompleteResult(double multiplier, int baseXp, int granted) {
         this.multiplier = multiplier;
@@ -26,6 +25,4 @@ public class CompleteResult {
     public List<String> getAchievementsUnlocked() { return achievementsUnlocked; }
     public Integer getLeveledUpTo() { return leveledUpTo; }
     public void setLeveledUpTo(Integer level) { this.leveledUpTo = level; }
-    public boolean isGuildQuestCompleted() { return guildQuestCompleted; }
-    public void setGuildQuestCompleted(boolean done) { this.guildQuestCompleted = done; }
 }

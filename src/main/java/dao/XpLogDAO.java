@@ -27,12 +27,6 @@ public class XpLogDAO extends BaseDAO {
         return (int) number("SELECT COALESCE(SUM(xpAmount), 0) FROM XpLog WHERE userId = ? AND createdAt >= ?", userId, since);
     }
 
-    /** Weekly guild XP leaves out the guild quest bonus itself (rule 17). */
-    public int sumSinceExcluding(int userId, Instant since, XpSource excluded) throws SQLException {
-        return (int) number("SELECT COALESCE(SUM(xpAmount), 0) FROM XpLog WHERE userId = ? AND createdAt >= ? AND source <> ?",
-                userId, since, excluded);
-    }
-
     public int sumBySource(int userId, XpSource source) throws SQLException {
         return (int) number("SELECT COALESCE(SUM(xpAmount), 0) FROM XpLog WHERE userId = ? AND source = ?", userId, source);
     }

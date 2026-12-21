@@ -25,7 +25,6 @@ import java.util.concurrent.Future;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
-import dao.GuildDAO;
 import dao.LevelDAO;
 import dao.QuestDAO;
 import dao.SubjectDAO;
@@ -36,7 +35,6 @@ import model.Avatar;
 import model.CompleteResult;
 import model.DailyQuest;
 import model.GoalType;
-import model.LeaderboardRow;
 import model.Task;
 import model.TaskStatus;
 import model.TaskType;
@@ -171,45 +169,6 @@ class GameServiceTest {
         for (DailyQuest q : qs) types.add(q.getTemplate().getGoalType());
         assertEquals(3, types.size());
         assertFalse(types.contains(GoalType.CLEAR_OVERDUE), "impossible quest assigned");
-    }
-
-    @Test
-    void guildQuestRewardLeaderboardSuccessionAndDeletion() throws Exception {
-        Player a = player();
-        Player b = player();
-        Player c = player();
-        int guildId = DBManager.transaction(con -> {
-            GuildDAO g = new GuildDAO(con);
-            int id = g.create("G", "T" + System.nanoTime(), NOW);
-            g.addMember(id, a.userId(), "LEADER", ago(HOUR.multipliedBy(3)));
-            g.addMember(id, b.userId(), "MEMBER", ago(HOUR.multipliedBy(2)));
-            g.addMember(id, c.userId(), "MEMBER", ago(HOUR)); // stays inactive
-            g.insertQuest(id, "q", GoalType.COMPLETE_N, null, 3, MnTime.weekStartKey(NOW));
-            return id;
-        });
-        for (Player who : List.of(a, a, b)) complete(who, task(who, NOW, ahead(DAY), TaskType.HOMEWORK), NOW);
-
-        assertTrue(read(con -> new GuildDAO(con).findQuest(guildId, MnTime.weekStartKey(NOW))).isCompleted());
-        int bonusA = read(con -> new XpLogDAO(con).sumBySource(a.userId(), XpSource.GUILD_QUEST));
-        int bonusB = read(con -> new XpLogDAO(con).sumBySource(b.userId(), XpSource.GUILD_QUEST));
-        int bonusC = read(con -> new XpLogDAO(con).sumBySource(c.userId(), XpSource.GUILD_QUEST));
-        assertEquals(50, bonusA);
-        assertEquals(50, bonusB);
-        assertEquals(0, bonusC); // joined but finished nothing this week
-
-        List<LeaderboardRow> board = read(con -> new GuildService(con).leaderboard(guildId, NOW));
-        assertEquals(a.userId(), board.get(0).getUserId());
-        assertEquals(100 + 10, board.get(0).getWeekXp()); // 2 tasks x 50 + "First step" achievement 10
-
-        DBManager.transaction(con -> { new GuildService(con).removeMember(guildId, a.userId()); return null; });
-        assertTrue(read(con -> new GuildDAO(con).findMembership(b.userId())).isLeader());
-        DBManager.transaction(con -> {
-            GuildService gs = new GuildService(con);
-            gs.removeMember(guildId, b.userId());
-            gs.removeMember(guildId, c.userId());
-            return null;
-        });
-        assertNull(read(con -> new GuildDAO(con).find(guildId)));
     }
 
     @Test

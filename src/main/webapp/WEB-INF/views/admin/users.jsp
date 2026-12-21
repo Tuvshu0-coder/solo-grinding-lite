@@ -9,7 +9,7 @@
 <div class="card overflow-x-auto">
   <table class="table">
     <thead>
-      <tr><th>Name</th><th>Level</th><th>XP</th><th>Streak</th><th>Guild</th><th>Joined</th><th>Status</th><th></th></tr>
+      <tr><th>Name</th><th>Level</th><th>XP</th><th>Streak</th><th>Joined</th><th>Status</th><th></th></tr>
     </thead>
     <tbody>
       <c:forEach var="u" items="${users}">
@@ -18,7 +18,6 @@
           <td><span class="inline-flex items-center gap-2">${sg:rank(u.rank, false)} ${u.levelId}</span></td>
           <td>${sg:num(u.totalXp)}</td>
           <td>${u.streak}</td>
-          <td>${empty u.guildName ? '—' : ''}<c:out value="${u.guildName}" /></td>
           <td class="text-muted">${sg:fmt(u.createdAt)}</td>
           <td>
             <c:choose>

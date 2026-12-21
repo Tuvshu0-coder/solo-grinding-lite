@@ -21,7 +21,6 @@
           <ui:navlink href="/subjects" label="Subjects" on="${view == 'subjects'}" />
           <ui:navlink href="/achievements" label="Achievements" on="${view == 'achievements'}" />
           <ui:navlink href="/character" label="Character" on="${view == 'character'}" />
-          <ui:navlink href="/guild" label="Guild" on="${view == 'guild'}" />
         </c:otherwise>
       </c:choose>
     </nav>

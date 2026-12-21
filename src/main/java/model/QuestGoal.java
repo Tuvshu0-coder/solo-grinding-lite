@@ -8,7 +8,7 @@
 // POLYMORPHISM (in service.GameService):
 //   QuestGoal goal = quest.getGoal();       // the real object might be a ClearOverdueGoal
 //   if (goal.counts(completion)) { ... }    // Java runs ClearOverdueGoal's counts()
-// The same code handles daily quests AND guild quests, with no "if COMPLETE_N ... else if ..." chain.
+// The same code handles every kind of daily quest, with no "if COMPLETE_N ... else if ..." chain.
 // A new kind of quest = one new class + one line in GoalType.goal().
 package model;
 

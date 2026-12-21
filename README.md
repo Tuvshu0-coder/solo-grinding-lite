@@ -1,6 +1,6 @@
 # Solo Grinding Lite
 
-A study-quest app (tasks, XP, levels, daily quests, guilds, character shop, pomodoro) built with
+A study-quest app (tasks, XP, levels, daily quests, character shop, pomodoro) built with
 **Java Servlets + JSP + JDBC**. It runs on your own computer like a desktop app: no server, no
 account online. Your data is one database file (H2) in `%APPDATA%\SoloGrinding`. This is the lite
 edition: no AI homework check and no AI quiz.
@@ -48,9 +48,9 @@ Browser -> AuthFilter -> Servlet (controller) -> Service (game rules) -> DAO (SQ
 
 | Package / folder | Role |
 |---|---|
-| `model` | Plain classes, one per table row (`User`, `Task`, `Guild` ...), and enums (`TaskType`, `GoalType` ...) |
+| `model` | Plain classes, one per table row (`User`, `Task`, `Subject` ...), and enums (`TaskType`, `GoalType` ...) |
 | `dao` | All SQL. `BaseDAO` is the parent with the shared helpers; one DAO per table group |
-| `service` | Game rules that need several DAOs: `GameService` (XP, quests, streaks, achievements, levels), `GuildService`, `AuthService`, `DbSetup` |
+| `service` | Game rules that need several DAOs: `GameService` (XP, quests, streaks, achievements, levels), `AuthService`, `DbSetup` |
 | `servlet` | Controllers. `BaseServlet` is the parent of all of them; `AuthFilter` checks the login on every request |
 | `util` | `DBManager` (where the data file is, connection + transactions), `Rules` (the rules as pure functions), `MnTime` (Mongolia time) |
 | `web` | Helpers the JSPs call as `${sg:...}`: pixel-art sprites, progress bars, dates |
@@ -59,8 +59,8 @@ Browser -> AuthFilter -> Servlet (controller) -> Service (game rules) -> DAO (SQ
 ## Where the OOP is
 
 - **Abstract class + polymorphism:** `model.QuestGoal` with `CompleteNGoal`, `CompleteEarlyGoal`,
-  `CompleteTypeGoal`, `ClearOverdueGoal`. `GameService` asks `goal.counts(completion)` for daily and
-  guild quests alike, with no `if/else` on the goal type (see the comment at the top of `QuestGoal`).
+  `CompleteTypeGoal`, `ClearOverdueGoal`. `GameService` asks `goal.counts(completion)` for every daily
+  quest, with no `if/else` on the goal type (see the comment at the top of `QuestGoal`).
 - **Enum with a method per constant:** `model.ConditionType.valueOf(stats)` for achievements.
 - **Inheritance:** every DAO extends `BaseDAO`; every servlet extends `BaseServlet`, which uses the
   template-method pattern (`doGet` calls the child's `get`).

@@ -2,7 +2,7 @@
 // Every XP change goes through grantXp(), so the 400 XP daily cap can never be skipped.
 //
 // It works on one Connection. Callers run it inside DBManager.transaction(...), so finishing a
-// task (XP, quests, streak, achievements, level, guild quest) is saved completely or not at all.
+// task (XP, quests, streak, achievements, level) is saved completely or not at all.
 package service;
 
 import java.sql.Connection;
@@ -16,7 +16,6 @@ import java.util.Map;
 import java.util.Set;
 
 import dao.AchievementDAO;
-import dao.GuildDAO;
 import dao.LevelDAO;
 import dao.QuestDAO;
 import dao.TaskDAO;
@@ -27,8 +26,6 @@ import model.CompleteResult;
 import model.Completion;
 import model.DailyQuest;
 import model.GoalType;
-import model.GuildMember;
-import model.GuildQuest;
 import model.OpenTasks;
 import model.PlayerStats;
 import model.QuestTemplate;
@@ -46,7 +43,6 @@ public class GameService {
     private final LevelDAO levels;
     private final QuestDAO quests;
     private final AchievementDAO achievements;
-    private final GuildDAO guilds;
 
     public GameService(Connection con) {
         users = new UserDAO(con);
@@ -55,7 +51,6 @@ public class GameService {
         levels = new LevelDAO(con);
         quests = new QuestDAO(con);
         achievements = new AchievementDAO(con);
-        guilds = new GuildDAO(con);
     }
 
     // ---------- XP ----------
@@ -167,9 +162,6 @@ public class GameService {
             level = updateLevel(userId);
         }
         if (level != startLevel) result.setLeveledUpTo(level);
-
-        // Step 7: the guild's weekly quest.
-        result.setGuildQuestCompleted(progressGuildQuest(userId, done, now));
         return result;
     }
 
@@ -188,28 +180,5 @@ public class GameService {
             unlocked.add(a.getName());
         }
         return unlocked;
-    }
-
-    /** Moves the guild quest forward. When it is done, +50 XP to every member active this week (rule 19). */
-    private boolean progressGuildQuest(int userId, Completion done, Instant now) throws SQLException {
-        GuildMember member = guilds.findMembership(userId);
-        if (member == null) return false;
-        String weekStart = MnTime.weekStartKey(now);
-        GuildQuest quest = guilds.findQuest(member.getGuildId(), weekStart);
-        if (quest == null || quest.isCompleted() || !quest.getGoal().counts(done)) return false;
-
-        int progress = quest.getProgress() + 1;
-        boolean finished = progress >= quest.getTargetValue();
-        guilds.updateQuest(quest.getId(), progress, finished);
-        if (!finished) return false;
-
-        Instant weekStartAt = MnTime.dayStart(weekStart);
-        for (GuildMember m : guilds.findMembers(member.getGuildId())) {
-            if (tasks.countDone(m.getUserId(), weekStartAt, false) > 0) {
-                grantXp(m.getUserId(), Rules.GUILD_QUEST_REWARD, XpSource.GUILD_QUEST, quest.getId(), now);
-                updateLevel(m.getUserId());
-            }
-        }
-        return true;
     }
 }
