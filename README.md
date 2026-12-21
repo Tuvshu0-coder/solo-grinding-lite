@@ -9,11 +9,11 @@ edition: no AI homework check and no AI quiz.
 
 Needs a JDK 21 or newer (it includes `jpackage`). Maven is not needed: `mvnw.cmd` downloads it.
 
-1. In PowerShell, in this folder: `.\build-app.ps1`
-2. Open `target\dist\SoloGrinding\SoloGrinding.exe`. Copy the whole `SoloGrinding` folder wherever
-   you like (e.g. `C:\Programs`) and pin the exe to Start or the taskbar.
-   For a real installer with a Start-menu shortcut, install the WiX Toolset and run
-   `.\build-app.ps1 -Installer`.
+1. In PowerShell, in this folder: `.\build-app.ps1`. It builds the app, installs it to
+   `%LOCALAPPDATA%\Programs\SoloGrinding` and puts a **Solo Grinding** icon on your Desktop and in
+   the Start menu. Double-click it to open the app. Run the script again to update (your data stays).
+2. For a real installer instead (Start-menu shortcut, uninstall in Settings), install the WiX
+   Toolset and run `.\build-app.ps1 -Installer`; it is written to `target\dist`.
 3. The app opens in its own window. Admin login: **admin / admin123**. A tray icon (bottom right)
    has **Open** and **Quit**; closing the window keeps the app running until you Quit.
 

@@ -1,5 +1,5 @@
 # Builds the Windows app with jpackage (part of JDK 21+). Run in PowerShell from this folder:
-#   .\build-app.ps1            -> target\dist\SoloGrinding\SoloGrinding.exe (a folder you can copy anywhere)
+#   .\build-app.ps1            -> builds, installs to %LOCALAPPDATA%\Programs\SoloGrinding, adds Desktop + Start menu icons
 #   .\build-app.ps1 -Installer -> target\dist\SoloGrinding-1.0.exe installer (needs the WiX Toolset installed)
 param([switch]$Installer)
 
@@ -25,4 +25,18 @@ if ($Installer) {
     & $jpackage --type app-image @common
 }
 if ($LASTEXITCODE -ne 0) { throw "jpackage failed" }
-Write-Host "Done: target\dist"
+if ($Installer) { Write-Host "Done: target\dist"; exit }
+
+# Install for this user and add Desktop + Start menu shortcuts: double-click to open the app.
+if (Get-Process SoloGrinding -ErrorAction SilentlyContinue) { throw "Solo Grinding is running: Quit it from the tray icon, then run this again." }
+$app = Join-Path $env:LOCALAPPDATA "Programs\SoloGrinding"
+Remove-Item -Recurse -Force $app -ErrorAction SilentlyContinue # only the program; your data stays in %APPDATA%\SoloGrinding
+Copy-Item -Recurse target\dist\SoloGrinding $app -ErrorAction Stop
+$shell = New-Object -ComObject WScript.Shell
+foreach ($dir in [Environment]::GetFolderPath("Desktop"), [Environment]::GetFolderPath("Programs")) {
+    $link = $shell.CreateShortcut((Join-Path $dir "Solo Grinding.lnk"))
+    $link.TargetPath = Join-Path $app "SoloGrinding.exe"
+    $link.WorkingDirectory = $app
+    $link.Save()
+}
+Write-Host "Installed to $app. Double-click 'Solo Grinding' on your Desktop or in the Start menu."
