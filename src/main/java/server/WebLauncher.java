@@ -104,7 +104,7 @@ public class WebLauncher {
         });
         menu.add(open);
         menu.add(quit);
-        TrayIcon icon = new TrayIcon(Toolkit.getDefaultToolkit().getImage(new File(webappDir, "scene/moon.png").getPath()),
+        TrayIcon icon = new TrayIcon(Toolkit.getDefaultToolkit().getImage(new File(webappDir, "scene/icon.png").getPath()),
                 "Solo Grinding", menu);
         icon.setImageAutoSize(true);
         icon.addActionListener(open.getActionListeners()[0]); // double-click opens

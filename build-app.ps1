@@ -32,11 +32,15 @@ if (Get-Process SoloGrinding -ErrorAction SilentlyContinue) { throw "Solo Grindi
 $app = Join-Path $env:LOCALAPPDATA "Programs\SoloGrinding"
 Remove-Item -Recurse -Force $app -ErrorAction SilentlyContinue # only the program; your data stays in %APPDATA%\SoloGrinding
 Copy-Item -Recurse target\dist\SoloGrinding $app -ErrorAction Stop
+# Icon file named after its contents: a new icon gets a new name, so Windows can't show an old cached one
+$ico = "$app\icon-" + (Get-FileHash src\main\webapp\favicon.ico).Hash.Substring(0, 8) + ".ico"
+Copy-Item src\main\webapp\favicon.ico $ico
 $shell = New-Object -ComObject WScript.Shell
 foreach ($dir in [Environment]::GetFolderPath("Desktop"), [Environment]::GetFolderPath("Programs")) {
     $link = $shell.CreateShortcut((Join-Path $dir "Solo Grinding.lnk"))
     $link.TargetPath = Join-Path $app "SoloGrinding.exe"
     $link.WorkingDirectory = $app
+    $link.IconLocation = "$ico,0"
     $link.Save()
 }
 Write-Host "Installed to $app. Double-click 'Solo Grinding' on your Desktop or in the Start menu."

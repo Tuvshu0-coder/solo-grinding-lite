@@ -14,6 +14,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Solo Grinding</title>
 <meta name="description" content="Turn your coursework into a game">
-<link rel="icon" href="${ctx}/favicon.ico">
+<link rel="icon" type="image/png" sizes="256x256" href="${ctx}/scene/icon.png?v=${applicationScope.v}">
+<link rel="icon" href="${ctx}/favicon.ico?v=${applicationScope.v}">
 <link rel="stylesheet" href="${ctx}/css/app.css?v=${applicationScope.v}">
 </head>
