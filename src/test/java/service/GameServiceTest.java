@@ -40,6 +40,7 @@ import model.TaskStatus;
 import model.TaskType;
 import model.User;
 import model.XpSource;
+import util.Rules;
 import util.DBManager;
 import util.MnTime;
 
@@ -255,5 +256,67 @@ class GameServiceTest {
         assertEquals("Task not found.", e == null ? null : e.getMessage());
         Task stillOpen = read(con -> new TaskDAO(con).findOwned(t, owner.userId()));
         assertEquals(TaskStatus.TODO, stillOpen.getStatus());
+    }
+
+    static User user(Player p) throws Exception {
+        return read(con -> new UserDAO(con).findById(p.userId()));
+    }
+
+    static void maintenance(Instant at) throws Exception {
+        DBManager.transaction(con -> {
+            new GameService(con).runMaintenance(at);
+            return null;
+        });
+    }
+
+    @Test
+    void healthOverdueHurtsOnceAndOnTimeFinishHeals() throws Exception {
+        Player p = player();
+        assertEquals(Rules.MAX_HP, user(p).getHp());
+        task(p, ago(DAY.multipliedBy(2)), ago(HOUR), TaskType.HOMEWORK);
+        maintenance(NOW);
+        maintenance(NOW); // the task is LATE now: no second hit
+        assertEquals(Rules.MAX_HP - Rules.OVERDUE_DAMAGE, user(p).getHp());
+
+        CompleteResult r = complete(p, task(p, ago(DAY), ahead(DAY.multipliedBy(5)), TaskType.HOMEWORK), NOW);
+        int expected = r.getLeveledUpTo() != null ? Rules.MAX_HP : Rules.MAX_HP - Rules.OVERDUE_DAMAGE + Rules.ON_TIME_HEAL;
+        assertEquals(expected, user(p).getHp());
+    }
+
+    @Test
+    void healthAtZeroFaintsOneLevelDownWithoutCoins() throws Exception {
+        Player p = player();
+        DBManager.transaction(con -> {
+            new UserDAO(con).addXp(p.userId(), Rules.defaultMinXp(3) + 5);
+            new GameService(con).updateLevel(p.userId());
+            return null;
+        });
+        assertEquals(3, user(p).getLevelId());
+
+        DBManager.transaction(con -> {
+            new GameService(con).hurt(p.userId(), Rules.MAX_HP);
+            return null;
+        });
+        User u = user(p);
+        assertEquals(2, u.getLevelId());
+        assertEquals(Rules.defaultMinXp(2), u.getTotalXp());
+        assertEquals(0, u.getCoins());
+        assertEquals(Rules.MAX_HP, u.getHp());
+        assertTrue(u.isFainted());
+    }
+
+    @Test
+    void healthDrainsOncePerDayAfterTwoIdleDays() throws Exception {
+        Player p = player();
+        complete(p, task(p, ago(DAY.multipliedBy(7)), ahead(DAY.multipliedBy(5)), TaskType.HOMEWORK), ago(DAY.multipliedBy(6)));
+        DBManager.transaction(con -> {
+            new UserDAO(con).setHp(p.userId(), Rules.MAX_HP);
+            new UserDAO(con).setHpCheckedDay(p.userId(), MnTime.dayKey(ago(DAY.multipliedBy(6))));
+            new GameService(con).drainIdle(p.userId(), NOW);
+            new GameService(con).drainIdle(p.userId(), NOW); // same day: nothing more
+            return null;
+        });
+        // finished 6 days ago: 2 grace days, then 4 days drain (3, 2 and 1 day ago, and today)
+        assertEquals(Rules.MAX_HP - 4 * Rules.IDLE_DAMAGE, user(p).getHp());
     }
 }

@@ -50,7 +50,7 @@ public class AuthFilter implements Filter {
                 return;
             }
             Instant now = Instant.now();
-            DBManager.read(con -> {
+            DBManager.transaction(con -> { // a transaction: overdue tasks must hurt exactly once
                 new GameService(con).runMaintenance(now);
                 return null;
             });
@@ -63,6 +63,7 @@ public class AuthFilter implements Filter {
             if (!user.isAdmin()) {
                 int id = user.getId();
                 user = DBManager.transaction(con -> {
+                    new GameService(con).drainIdle(id, now);
                     new GameService(con).ensureDailyQuests(id, now);
                     return new UserDAO(con).findById(id); // fresh: maintenance may have reset the streak
                 });

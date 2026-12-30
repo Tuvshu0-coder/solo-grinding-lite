@@ -1,9 +1,12 @@
 // Wardrobe: the character creator's catalogue: what can be worn, what it costs, its colours and
-// draw order. Pixel art lives in design/sprites/avatar/<category>/<key>.txt (exported to
+// draw order. Pixel art lives in design/sprites/hero/<category>/<key>.txt (exported to
 // web.SpriteData by "python -P design/build-app-assets.py"). To add an item: draw it, run the
 // script, then add a line to ITEMS below.
 package model;
 
+import static java.util.Map.entry;
+
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -86,32 +89,37 @@ public final class Wardrobe {
         public List<Variant> getColors() { return colors; }
     }
 
-    /** A free body colour: main shade and second shade. */
-    public record Shade(String name, String main, String second) {}
+    /** A free body colour: the swatch on its button and the letters it paints in the pixel art. */
+    public record Shade(String name, String main, Map<Character, String> palette) {}
 
     public static final List<Category> CATEGORIES = List.of(
-            new Category("hair", "Hair", false, 30, 4, 44, 2),
-            new Category("eyes", "Eyes", false, 10, 4, 44, 2),
+            new Category("hair", "Hair", false, 30, 8, 44, 2),
+            new Category("eyes", "Eyes", false, 10, 8, 44, 2),
             new Category("outfit", "Outfit", false, 20, 0, 100, 1),
-            new Category("hat", "Hat", true, 50, 4, 44, 2),
-            new Category("glasses", "Glasses", true, 40, 4, 44, 2),
-            new Category("extra", "Extras", true, 25, 4, 56, 2));
+            new Category("hat", "Hat", true, 50, 8, 44, 2),
+            new Category("glasses", "Glasses", true, 40, 8, 44, 2),
+            new Category("extra", "Extras", true, 25, 8, 56, 2));
 
     public static final List<Shade> SKINS = List.of(
-            new Shade("Fair", "#f8dcca", "#deb2a0"), new Shade("Tan", "#eab38e", "#c98d6b"),
-            new Shade("Brown", "#b97a55", "#8a5638"), new Shade("Dark", "#6e4630", "#4a2e20"));
+            skin("Fair", "#f3d2c1", "#d8ab9f", "#a97a76", "#fdebe1", "#8f4d49", "#d39a90"),
+            skin("Tan", "#eab38e", "#c98d6b", "#a56c50", "#f6cba9", "#8f4640", "#cd8570"),
+            skin("Brown", "#b97a55", "#965c3e", "#6f412c", "#cf9169", "#6e352c", "#a3634c"),
+            skin("Dark", "#6e4630", "#4f3020", "#361f14", "#875b41", "#3f1d18", "#8a4a3c"));
     public static final List<Shade> HAIR_COLORS = List.of(
-            new Shade("Brown", "#422e22", "#6e503a"), new Shade("Black", "#1f1a1e", "#3d3640"),
-            new Shade("Blonde", "#c9963f", "#e8c46a"), new Shade("Silver", "#9a97a3", "#c9c6cc"),
-            new Shade("Red", "#8a3a2a", "#b4573f"), new Shade("Blue", "#2f4a7a", "#4f6fa8"),
-            new Shade("Pink", "#c9748e", "#e8a0b4"), new Shade("White", "#d8d4dc", "#f4f2f6"));
+            hair("Brown", "#46322d", "#302324", "#6a4c40", "#5f4338"), hair("Black", "#2a2429", "#1a161b", "#463d49", "#2a2429"),
+            hair("Blonde", "#c9963f", "#9c7030", "#e8c46a", "#8a6428"), hair("Silver", "#9a97a3", "#75727f", "#c9c6cc", "#6a6773"),
+            hair("Red", "#8a3a2a", "#632619", "#b4573f", "#5e2a1f"), hair("Blue", "#2f4a7a", "#213558", "#4f6fa8", "#263c63"),
+            hair("Pink", "#cb7690", "#a4546f", "#e8a0b4", "#8f4a60"), hair("White", "#d8d4dc", "#b0acb8", "#f4f2f6", "#9a95a3"));
     public static final List<Shade> EYE_COLORS = List.of(
-            new Shade("Brown", "#3a281e", ""), new Shade("Black", "#1a1a22", ""), new Shade("Blue", "#2f5f9a", ""),
-            new Shade("Green", "#3f7a4f", ""), new Shade("Amber", "#9a6a1f", ""), new Shade("Red", "#8a2f3a", ""));
+            eyes("Brown", "#907b6d"), eyes("Black", "#4a4650"), eyes("Blue", "#4f86c6"),
+            eyes("Green", "#5a9a6a"), eyes("Amber", "#c08a35"), eyes("Red", "#b0454f"));
 
-    // Shared letters: O outline, S/s skin, H/J hair, P iris, W white, R blush, M mouth, F/f shoes
-    public static final Map<Character, String> BASE = Map.of('O', "#16121c", 'W', "#ececf2", 'R', "#f0b6ac",
-            'M', "#783a3a", 'F', "#0e0c10", 'f', "#3c3840");
+    // Shared letters (all of them: design/sprites/hero/README.md): W/w eye white, p pupil, n lashes,
+    // F/f/x shoes and R their heel, C/c shirt collar and cuffs, T/t/v trousers
+    public static final Map<Character, String> BASE = Map.ofEntries(entry('W', "#fbf7f4"), entry('w', "#cfd3e2"),
+            entry('p', "#2a2324"), entry('n', "#2f2023"), entry('F', "#f3efee"), entry('f', "#cac1c9"),
+            entry('x', "#8f8797"), entry('R', "#cf554c"), entry('C', "#f5f2f3"), entry('c', "#bdb8cc"),
+            entry('T', "#262a40"), entry('t', "#1a1d2f"), entry('v', "#383e5a"));
 
     public static final List<Item> ITEMS = List.of(
             plain("hair", "short", "Neat", 0), plain("hair", "messy", "Messy", 0),
@@ -120,21 +128,25 @@ public final class Wardrobe {
             plain("eyes", "normal", "Normal", 0), plain("eyes", "sharp", "Sharp", 0),
             plain("eyes", "happy", "Happy", 150),
 
-            new Item("outfit", "uniform", "School uniform", 0, 0, Map.of('q', "#bec0cc", 'L', "#d6ac48"), List.of(
-                    cloth("Navy", "#222642", "#3a4066", "#16182c"), cloth("Black", "#1e1e24", "#34343e", "#121216"),
-                    cloth("Maroon", "#5a1f2a", "#7a3340", "#3a121a"))),
-            new Item("outfit", "hoodie", "Hoodie", 300, 0, Map.of('q', "#3a3e44"), List.of(
-                    cloth("Gray", "#6b7078", "#8a9098", "#4a4e55"), cloth("Red", "#a83a44", "#c9636b", "#7a2830"),
-                    cloth("Green", "#3f6b4f", "#568a68", "#2a4a36"))),
-            new Item("outfit", "track", "Tracksuit", 400, 0, Map.of(), List.of(
-                    cloth("Black", "#1e1e24", "#34343e", "#121216"), cloth("Blue", "#2c4f8a", "#4369a8", "#1d355e"),
-                    cloth("Red", "#a83a44", "#c9636b", "#7a2830"))),
-            new Item("outfit", "deel", "Mongolian deel", 800, 0, Map.of(), List.of(
-                    deel("Blue", "#2c4f8a", "#4369a8", "#1d355e", "#d6ac48", "#d9822b"),
-                    deel("Red", "#8a2c35", "#a8434d", "#5e1d24", "#f2cc6b", "#2c4f8a"),
-                    deel("Green", "#2f6b55", "#45876d", "#1f4a3a", "#d6ac48", "#c9636b"))),
+            // outfits: letters U main, u light, g dark, k darkest, L trim, K/D sash, T/t/v trousers
+            new Item("outfit", "uniform", "School uniform", 0, 0, Map.of(), List.of(
+                    cloth("Navy", "#2a3866", "#3c5190", "#1f2a50", "#151c39", Map.of('L', "#8d9fcc")),
+                    cloth("Black", "#2b2b34", "#44444f", "#1f1f26", "#141419", Map.of('L', "#b0b4c0", 'T', "#26262e", 't', "#1a1a20", 'v', "#3a3a44")),
+                    cloth("Maroon", "#6a2633", "#8a3f4d", "#4e1a25", "#35111a", Map.of('L', "#e0b890")))),
+            new Item("outfit", "hoodie", "Hoodie", 300, 0, Map.of('T', "#3a3e4c", 't', "#292c38", 'v', "#50566a"), List.of(
+                    cloth("Gray", "#6f757f", "#959ca6", "#575c66", "#3f434b", Map.of()),
+                    cloth("Red", "#a83a44", "#c9636b", "#84303a", "#5e222c", Map.of()),
+                    cloth("Green", "#3f7353", "#5f9a74", "#315a42", "#22402f", Map.of()))),
+            new Item("outfit", "track", "Tracksuit", 400, 0, Map.of('L', "#ececf2"), List.of(
+                    tracksuit("Black", "#2b2b34", "#44444f", "#1f1f26", "#141419"),
+                    tracksuit("Blue", "#2c4f8a", "#4369a8", "#214076", "#172e56"),
+                    tracksuit("Red", "#a83a44", "#c9636b", "#84303a", "#5e222c"))),
+            new Item("outfit", "deel", "Mongolian deel", 800, 0, Map.of('T', "#4a3a34", 't', "#352925", 'v', "#604c44"), List.of(
+                    cloth("Blue", "#2c5494", "#4a78bd", "#214076", "#172e56", Map.of('L', "#e0b04c", 'K', "#d9822b", 'D', "#a85f1e")),
+                    cloth("Red", "#8a2c35", "#b04a54", "#6b2029", "#4a151c", Map.of('L', "#f2cc6b", 'K', "#2c4f8a", 'D', "#1d355e")),
+                    cloth("Green", "#2f6b55", "#4a8c72", "#245240", "#183a2d", Map.of('L', "#e0b04c", 'K', "#c9636b", 'D', "#9e3f47")))),
 
-            // hats: letters a main, b light, c dark, d detail
+            // hats: letters a main, b light, c dark, d detail (the crown uses b as its dark shade)
             new Item("hat", "cap", "Cap", 250, 0, Map.of(), List.of(
                     hat("Red", "#c9636b", "#e08890", "#9e3f47", "#fcfbfe"),
                     hat("Navy", "#2c3a6a", "#4a5a8f", "#1a2244", "#f2cc6b"),
@@ -146,26 +158,41 @@ public final class Wardrobe {
             new Item("hat", "crown", "Crown", 2000, 0,
                     Map.of('a', "#f2cc6b", 'b', "#c98d6b", 'c', "#c9636b", 'd', "#fcfbfe"), List.of()),
 
-            new Item("glasses", "round", "Glasses", 0, 0, Map.of('b', "#688496"), List.of()),
-            new Item("glasses", "sun", "Sunglasses", 250, 0, Map.of('a', "#1a1a22", 'b', "#5a6a8a"), List.of()),
+            new Item("glasses", "round", "Glasses", 0, 0, Map.of('a', "#1f1d27", 'b', "#403c4a"), List.of()),
+            new Item("glasses", "sun", "Sunglasses", 250, 0, Map.of('a', "#1a1a22", 'b', "#403c4a"), List.of()),
 
             new Item("extra", "scarf", "Scarf", 350, 0, Map.of(), List.of(
-                    new Variant("Red", Map.of('a', "#c9636b", 'b', "#fcfbfe", 'c', "#c9636b")),
-                    new Variant("Blue", Map.of('a', "#2c4f8a", 'b', "#f2cc6b", 'c', "#2c4f8a")))),
+                    new Variant("Red", Map.of('a', "#c9636b", 'b', "#fcfbfe", 'c', "#9e3f47")),
+                    new Variant("Blue", Map.of('a', "#2c4f8a", 'b', "#f2cc6b", 'c', "#1d355e")))),
             new Item("extra", "headphones", "Headphones", 500, 45, Map.of(), List.of(
-                    new Variant("Black", Map.of('a', "#2a2a33", 'c', "#c9636b")),
-                    new Variant("White", Map.of('a', "#e5e9ec", 'c', "#40514e")))));
+                    new Variant("Black", Map.of('a', "#2b2b36", 'b', "#565668", 'c', "#c9636b")),
+                    new Variant("White", Map.of('a', "#d5dbe0", 'b', "#fcfbfe", 'c', "#40514e")))));
 
     private static Item plain(String category, String key, String name, int price) {
         return new Item(category, key, name, price, 0, Map.of(), List.of());
     }
 
-    private static Variant cloth(String name, String main, String light, String dark) {
-        return new Variant(name, Map.of('U', main, 'u', light, 'g', dark));
+    private static Shade skin(String name, String main, String shade, String deep, String light, String mouth, String lips) {
+        return new Shade(name, main, Map.of('S', main, 's', shade, 'd', deep, 'l', light, 'M', mouth, 'm', lips));
     }
 
-    private static Variant deel(String name, String main, String light, String dark, String trim, String sash) {
-        return new Variant(name, Map.of('U', main, 'u', light, 'g', dark, 'L', trim, 'K', sash));
+    private static Shade hair(String name, String main, String dark, String light, String brows) {
+        return new Shade(name, main, Map.of('H', main, 'h', dark, 'J', light, 'B', brows));
+    }
+
+    private static Shade eyes(String name, String main) {
+        return new Shade(name, main, Map.of('P', main));
+    }
+
+    private static Variant cloth(String name, String main, String light, String dark, String darkest, Map<Character, String> more) {
+        Map<Character, String> p = new HashMap<>(more);
+        p.putAll(Map.of('U', main, 'u', light, 'g', dark, 'k', darkest));
+        return new Variant(name, Map.copyOf(p));
+    }
+
+    /** Trousers in the same cloth as the jacket. */
+    private static Variant tracksuit(String name, String main, String light, String dark, String darkest) {
+        return cloth(name, main, light, dark, darkest, Map.of('T', dark, 't', darkest, 'v', main));
     }
 
     private static Variant hat(String name, String main, String light, String dark, String detail) {

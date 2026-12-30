@@ -15,6 +15,7 @@ import java.util.Map;
 import dao.LevelDAO;
 import dao.QuestDAO;
 import dao.TaskDAO;
+import dao.UserDAO;
 import dao.XpLogDAO;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServletRequest;
@@ -74,6 +75,13 @@ public class DashboardServlet extends BaseServlet {
     @Override
     protected void get(HttpServletRequest req, HttpServletResponse res) throws Exception {
         User user = user(req);
+        if (user.isFainted()) { // HP hit 0 since the last visit: say so once
+            req.setAttribute("fainted", true);
+            DBManager.transaction(con -> {
+                new UserDAO(con).clearFainted(user.getId());
+                return null;
+            });
+        }
         Instant now = Instant.now();
         String today = MnTime.dayKey(now);
         String fromDay = MnTime.addDays(today, -13);
@@ -148,6 +156,7 @@ public class DashboardServlet extends BaseServlet {
                 + " – " + LocalDate.parse(weekStart).plusDays(6).format(DateTimeFormatter.ofPattern("MMM d", Locale.ENGLISH)));
         req.setAttribute("today", today);
         req.setAttribute("cap", Rules.DAILY_XP_CAP);
+        req.setAttribute("maxHp", Rules.MAX_HP);
         render(req, res, "dashboard");
     }
 }

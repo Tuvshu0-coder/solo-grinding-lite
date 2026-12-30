@@ -1,10 +1,16 @@
 <%-- Dashboard "/": player HUD, what's due, today's quests, finish timing, 14-day XP chart, XP history. --%>
 <%@ include file="/WEB-INF/views/_top.jspf" %>
 <ui:flash />
+<c:if test="${fainted}">
+  <section class="panel mb-10" role="alert">
+    <div class="panel-head rose"><h2 class="m-0 text-base font-normal">You fainted!</h2></div>
+    <p class="m-0">Your HP reached 0. You dropped one level and lost your coins. Your HP is full again: finish tasks on time to stay healthy.</p>
+  </section>
+</c:if>
 
 <%-- ---------- player HUD: the one dark block on the page ---------- --%>
 <section class="hud mb-10 grid grid-cols-1 items-end gap-x-10 gap-y-5 sm:grid-cols-[auto_minmax(0,1fr)]" aria-label="Player">
-  <div class="justify-self-center sm:justify-self-start">${sg:hero(user.avatar, 2, true)}</div>
+  <div class="origin-bottom scale-[1.2] justify-self-center sm:justify-self-start"><%-- 3x sprite x 1.2: head level with the "Level" label --%>${param.win == 'task' ? sg:cheer(user.avatar, 3) : sg:hero(user.avatar, 3, true)}</div>
   <div class="min-w-0">
     <div class="flex flex-wrap items-baseline justify-between gap-x-6">
       <h1 class="m-0 truncate text-3xl font-normal"><c:out value="${user.username}" /></h1>
@@ -24,6 +30,13 @@
       <span class="muted">${empty nextLevel ? 'Max level' : sg:num(toNext) += ' XP to go'}</span>
     </div>
     ${sg:bar(levelXp, levelSpan)}
+    <%-- health: overdue tasks and idle days hurt, on-time finishes and level ups heal (Rules, GameService.hurt) --%>
+    <div class="mt-4 flex flex-wrap justify-between gap-x-4">
+      <span>HP</span>
+      <span class="${user.hp <= maxHp * 0.3 ? 'hp-low' : 'muted'}">${user.hp}/${maxHp}</span>
+    </div>
+    <div class="hp-bar">${sg:bar(user.hp, maxHp)}</div>
+    <p class="muted m-0 mt-1">Overdue task −10 · Each day after 2 days with no finished task −5 · On-time finish +2 · Level up heals fully</p>
   </div>
 </section>
 

@@ -27,7 +27,7 @@
     <div class="side-foot">
       <span>
         <c:out value="${user.username}" />
-        <span class="side-sub">${user.admin ? 'Admin' : 'Lv.' += user.levelId += ' · ' += user.rank += ' · ' += sg:num(user.coins) += ' coins'}</span>
+        <span class="side-sub">${user.admin ? 'Admin' : 'Lv.' += user.levelId += ' · ' += user.rank += ' · ' += sg:num(user.coins) += ' coins · ' += user.hp += ' HP'}</span>
       </span>
       <form method="post" action="${ctx}/logout">
         <button class="btn-sec">Log out</button>

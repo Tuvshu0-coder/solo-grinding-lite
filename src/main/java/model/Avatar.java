@@ -15,7 +15,7 @@ import java.util.regex.Pattern;
 public final class Avatar {
 
     private static final Map<String, String> DEFAULT_ITEMS =
-            Map.of("hair", "messy", "eyes", "normal", "outfit", "uniform", "glasses", "round");
+            Map.of("hair", "short", "eyes", "normal", "outfit", "uniform", "glasses", "round");
 
     private final int skin;
     private final int hairColor;

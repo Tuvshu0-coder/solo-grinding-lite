@@ -77,6 +77,12 @@ public abstract class BaseServlet extends HttpServlet {
         res.sendRedirect(req.getContextPath() + path + sep + kind + "=" + URLEncoder.encode(text, StandardCharsets.UTF_8));
     }
 
+    /** Like back(..., "msg", text), but the page celebrates: win = "task" (cheering) or "level" (level-up banner). */
+    protected static void celebrate(HttpServletRequest req, HttpServletResponse res, String path, String win, String text)
+            throws IOException {
+        back(req, res, path + (path.contains("?") ? "&" : "?") + "win=" + win, "msg", text);
+    }
+
     protected static void go(HttpServletRequest req, HttpServletResponse res, String path) throws IOException {
         res.sendRedirect(req.getContextPath() + path);
     }

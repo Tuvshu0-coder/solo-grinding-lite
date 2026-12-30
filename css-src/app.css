@@ -93,3 +93,66 @@
   .cal-day.today { background-color: color-mix(in srgb, var(--butter) 18%, transparent); }
   .cal-none { display: none; }
 }
+/* Health bar on the dashboard: the progress track in rose; the number turns rose at 30% or less. */
+.hp-bar .track > i { background: var(--rose) repeating-linear-gradient(90deg, transparent 0 22px, var(--rose-dark) 22px 24px); }
+.hp-low { color: var(--rose); }
+
+/* ---------- character animations (markup: web.HeroSprite) ----------
+   Every frame is its own <g>; the keyframes show one at a time. 1px in a transform here = one art pixel. */
+.hero > svg { overflow: visible; } /* raised fists reach outside the box */
+.hero > .hero-sprite { animation: none; }
+.hero-idle .b1, .blink, .hero-cheer :is(.b1, .b2, .b3, .b4) { visibility: hidden; }
+/* idle: breathe out and in, blink now and then; "hero-sprite" on the drawing or around it starts it */
+:is(.hero-sprite.hero-idle, .hero-sprite .hero-idle) {
+  .b0 { animation: idle-in 2.4s step-end infinite; }
+  .b1 { animation: idle-out 2.4s step-end infinite; }
+  .head { animation: idle-head 2.4s step-end infinite; }
+  .blink { animation: idle-blink 4.8s step-end infinite; }
+}
+@keyframes idle-in { 0% { visibility: visible; } 56% { visibility: hidden; } }
+@keyframes idle-out { 0% { visibility: hidden; } 56% { visibility: visible; } }
+@keyframes idle-head { 0% { transform: none; } 56% { transform: translateY(1px); } }
+@keyframes idle-blink { 0% { visibility: hidden; } 40% { visibility: visible; } 43% { visibility: hidden; } }
+/* cheer: eight steps (b0 b1 b2 b1 b0 b3 b4 b3), then stand with the fists up */
+.hero-cheer {
+  .b0 { animation: cheer-0 .6s step-end 8; }
+  .b1 { animation: cheer-1 .6s step-end 8; }
+  .b2 { animation: cheer-2 .6s step-end 8; }
+  .b3 { animation: cheer-3 .6s step-end 8; }
+  .b4 { animation: cheer-4 .6s step-end 8; }
+  .head { animation: cheer-head .6s step-end 8; }
+}
+@keyframes cheer-0 { 0%, 50% { visibility: visible; } 12.5%, 62.5% { visibility: hidden; } }
+@keyframes cheer-1 { 0%, 25%, 50% { visibility: hidden; } 12.5%, 37.5% { visibility: visible; } }
+@keyframes cheer-2 { 0%, 37.5% { visibility: hidden; } 25% { visibility: visible; } }
+@keyframes cheer-3 { 0%, 75% { visibility: hidden; } 62.5%, 87.5% { visibility: visible; } }
+@keyframes cheer-4 { 0%, 87.5% { visibility: hidden; } 75% { visibility: visible; } }
+@keyframes cheer-head { 0%, 50% { transform: none; } 12.5% { transform: translateY(-1px); } 62.5% { transform: translateY(1px); } }
+
+/* ---------- level-up banner: light rays from one point, a golden aura and the cheering character ---------- */
+.levelup {
+  position: relative; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px 72px;
+  padding: 36px 26px 0; color: var(--white); overflow: hidden; box-shadow: 6px 6px 0 var(--violet);
+  background: repeating-conic-gradient(from 4deg at 50% 100%, var(--violet-dark) 0 7deg, var(--ink) 7deg 15deg);
+}
+.levelup > div:last-child { padding-bottom: 36px; max-width: 520px; }
+.levelup .muted { color: var(--mint); }
+.levelup-hero { position: relative; }
+.levelup-hero > .hero { display: block; }
+.levelup-hero .hero-shadow { display: none; }
+.levelup-title { margin: 0 0 8px; font-family: var(--font-title), var(--font-text), var(--font-pixel), monospace;
+  font-size: clamp(27px, 5vw, 48px); line-height: 1.15; white-space: nowrap; color: var(--butter); text-shadow: 4px 4px 0 var(--ink); }
+.levelup-aura { /* 24 frames of 100x170, drawn at 2x behind the character */
+  position: absolute; left: 50%; bottom: 0; width: 200px; height: 340px; margin-left: -100px;
+  background: url("/scene/level-up-aura.png") 0 0 / 4800px 340px no-repeat; image-rendering: pixelated;
+  animation: levelup-aura 1.7s steps(24) infinite;
+}
+@keyframes levelup-aura { to { background-position-x: -4800px; } }
+
+/* guild leaderboard: each member's face on a light tile */
+.portrait { display: block; overflow: hidden; height: 72px; background: var(--violet-light); box-shadow: inset 0 0 0 2px var(--ink); }
+.portrait > svg { display: block; }
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-sprite, .hero-sprite *, .levelup-aura { animation: none !important; }
+}

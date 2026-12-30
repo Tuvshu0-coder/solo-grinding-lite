@@ -17,6 +17,9 @@ public class User {
     private final Instant createdAt;
     private String avatar;               // the character's look as JSON; null = not created yet
     private int coins;                   // earned 1:1 with XP, spent in the character shop
+    private int hp;                      // health, 0..Rules.MAX_HP
+    private String hpCheckedDay;         // Mongolia day the idle drain last ran; null = never
+    private boolean fainted;             // HP hit 0 since the dashboard last said so
 
     public User(int id, String username, String passwordHash, String role, int levelId, String rank,
                 int totalXp, int streak, String lastActiveDate, boolean suspended,
@@ -48,6 +51,15 @@ public class User {
     public Instant getCreatedAt() { return createdAt; }
     public String getAvatar() { return avatar; }
     public int getCoins() { return coins; }
+    public int getHp() { return hp; }
+    public String getHpCheckedDay() { return hpCheckedDay; }
+    public boolean isFainted() { return fainted; }
+
+    public void setHealth(int hp, String hpCheckedDay, boolean fainted) {
+        this.hp = hp;
+        this.hpCheckedDay = hpCheckedDay;
+        this.fainted = fainted;
+    }
 
     public void setCharacter(String avatar, int coins) {
         this.avatar = avatar;

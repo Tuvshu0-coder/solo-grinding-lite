@@ -22,6 +22,9 @@ CREATE TABLE IF NOT EXISTS `User` (
     `createdAt` BIGINT NOT NULL,
     `avatar` TEXT,                      -- used by the Next.js character shop
     `coins` INT NOT NULL DEFAULT 0,     -- used by the Next.js character shop
+    `hp` INT NOT NULL DEFAULT 50,       -- health, 0..Rules.MAX_HP (older databases: DbSetup.addHealthColumns)
+    `hpCheckedDay` VARCHAR(10),         -- Mongolia day the idle drain last ran
+    `fainted` BOOLEAN NOT NULL DEFAULT FALSE, -- HP hit 0: the dashboard says so once
     UNIQUE KEY `User_username_key` (`username`),
     FOREIGN KEY (`levelId`) REFERENCES `Level` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE
 );

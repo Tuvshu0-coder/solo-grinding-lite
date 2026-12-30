@@ -62,7 +62,7 @@
       <%-- the study scene; a YouTube player replaces it while a video plays --%>
       <div data-scene>
         <img src="${ctx}/scene/study-room.png" alt="" width="246" height="151" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;image-rendering:pixelated">
-        <div class="absolute left-1/2 top-[54px] -translate-x-1/2 sm:top-[74px]" data-hero>
+        <div class="absolute bottom-[6px] left-1/2 -translate-x-1/2 origin-bottom scale-125" data-hero><%-- 1.25x: bigger, still fits the scene --%>
           ${sg:hero(user.avatar, 2, false)}
         </div>
       </div>

@@ -5,16 +5,11 @@ package web;
 
 import java.time.Duration;
 import java.time.Instant;
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.HashMap;
-import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
 import model.Avatar;
 import model.Task;
-import model.Wardrobe;
 import util.MnTime;
 import util.Rules;
 
@@ -37,62 +32,36 @@ public final class Fn {
         };
     }
 
-    /** The player's saved character with its ground shadow; bob = the 1px idle animation. */
-    public static String hero(String avatarJson, int scale, boolean bob) {
-        return hero(Avatar.parse(avatarJson), scale, bob);
+    /** The player's saved character with its ground shadow; moving = it breathes and blinks. */
+    public static String hero(String avatarJson, int scale, boolean moving) {
+        return standing(HeroSprite.idle(Avatar.parse(avatarJson), scale, moving ? "hero-sprite" : ""), scale);
     }
 
-    private static String hero(Avatar a, int scale, boolean bob) {
-        String size = "width:" + SpriteData.AVATAR_W * scale + "px;height:" + SpriteData.AVATAR_H * scale
-                + "px;--px-step:" + scale + "px";
+    /** The player's character cheering, for a finished task or a level up. */
+    public static String cheer(String avatarJson, int scale) {
+        return standing(HeroSprite.cheer(Avatar.parse(avatarJson), scale), scale);
+    }
+
+    private static String standing(String body, int scale) {
+        String size = "width:" + SpriteData.AVATAR_W * scale + "px;height:" + SpriteData.AVATAR_H * scale + "px";
         String shadow = Sprites.svg(SpriteData.HERO_SHADOW, Map.of('x', SpriteData.COLORS.get("line")), scale,
                 "hero-shadow", null, "top:" + SpriteData.AVATAR_SHADOW_TOP * scale + "px");
-        String body = layers(a, scale, 0, SpriteData.AVATAR_H, bob ? "hero-sprite" : "", "Your character");
         return "<span class=\"hero\" style=\"" + size + "\">" + shadow + body + "</span>";
     }
 
     /** The hero on the character page, from the look being tried on. */
     public static String preview(String avatarJson) {
-        return hero(Avatar.parse(avatarJson), 3, true);
+        return hero(avatarJson, 3, true);
+    }
+
+    /** A player's face with whatever is on their head, for the guild leaderboard. */
+    public static String portrait(String avatarJson) {
+        return HeroSprite.still(Avatar.parse(avatarJson), 2, 16, 11, 34, 36);
     }
 
     /** Part of a character (rows cropTop ... cropTop + cropRows), for the shop's option cards. */
     public static String avatar(Avatar a, int scale, int cropTop, int cropRows) {
-        return layers(a, scale, cropTop, cropRows, "", null);
-    }
-
-    /** The layered character as one SVG: body first, then each worn item in draw order. */
-    private static String layers(Avatar a, int scale, int cropTop, int cropRows, String cls, String title) {
-        Wardrobe.Shade skin = Wardrobe.SKINS.get(a.getSkin());
-        Wardrobe.Shade hair = Wardrobe.HAIR_COLORS.get(a.getHairColor());
-        Map<Character, String> body = new HashMap<>(Wardrobe.BASE);
-        body.put('S', skin.main());
-        body.put('s', skin.second());
-        body.put('H', hair.main());
-        body.put('J', hair.second());
-        body.put('P', Wardrobe.EYE_COLORS.get(a.getEyeColor()).main());
-
-        List<Wardrobe.Item> worn = new ArrayList<>();
-        for (Wardrobe.Category c : Wardrobe.CATEGORIES) {
-            String key = a.item(c.getKey());
-            if (key != null) worn.add(Wardrobe.find(c.getKey() + "/" + key));
-        }
-        worn.sort(Comparator.comparingInt(it -> it.getZ() > 0 ? it.getZ() : Wardrobe.category(it.getCategory()).getZ()));
-
-        StringBuilder sb = new StringBuilder(16_000);
-        sb.append("<svg class=\"sprite").append(cls.isEmpty() ? "" : " " + cls).append("\" width=\"")
-          .append(SpriteData.AVATAR_W * scale).append("\" height=\"").append(cropRows * scale)
-          .append("\" viewBox=\"0 ").append(cropTop).append(' ').append(SpriteData.AVATAR_W).append(' ').append(cropRows)
-          .append("\" shape-rendering=\"crispEdges\"")
-          .append(title == null ? " aria-hidden=\"true\">" : " role=\"img\" aria-label=\"" + title + "\">");
-        Sprites.rects(sb, SpriteData.AVATAR_LAYERS.get("body/base"), body);
-        for (Wardrobe.Item it : worn) {
-            Map<Character, String> palette = new HashMap<>(body);
-            palette.putAll(it.getPalette());
-            if (!it.getColors().isEmpty()) palette.putAll(it.getColors().get(a.tint(it.getCategory())).getPalette());
-            Sprites.rects(sb, SpriteData.AVATAR_LAYERS.get(it.getId()), palette);
-        }
-        return sb.append("</svg>").toString();
+        return HeroSprite.still(a, scale, cropTop, cropRows);
     }
 
     public static String coin(int scale) {

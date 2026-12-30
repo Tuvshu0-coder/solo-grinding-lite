@@ -111,4 +111,14 @@ class RulesTest {
         assertEquals(Instant.parse("2026-11-07T16:00:00Z"), MnTime.fromLocalInput("2026-11-08T00:00"));
         assertNull(MnTime.fromLocalInput("not a date"));
     }
+
+    @Test
+    void idleDrainStartsAfterTwoQuietDaysAndCountsEachDayOnce() {
+        // last task finished on the 1st: the 2nd and 3rd are grace days, the 4th is the first that drains
+        assertEquals(0, Rules.idleDays("2026-12-01", "2026-12-01", "2026-12-03"));
+        assertEquals(1, Rules.idleDays("2026-12-01", "2026-12-03", "2026-12-04"));
+        assertEquals(3, Rules.idleDays("2026-12-01", "2026-12-01", "2026-12-06")); // 4th, 5th, 6th
+        assertEquals(0, Rules.idleDays("2026-12-01", "2026-12-06", "2026-12-06")); // already checked today
+        assertEquals(2, Rules.idleDays("2026-12-01", "2026-12-04", "2026-12-06")); // 4th was already drained
+    }
 }

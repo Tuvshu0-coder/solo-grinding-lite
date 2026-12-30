@@ -245,6 +245,9 @@
   .bottom-3 {
     bottom: calc(var(--spacing) * 3);
   }
+  .bottom-\[6px\] {
+    bottom: 6px;
+  }
   .bottom-\[90px\] {
     bottom: 90px;
   }
@@ -304,6 +307,9 @@
   }
   .col-span-2 {
     grid-column: span 2 / span 2;
+  }
+  .col-span-3 {
+    grid-column: span 3 / span 3;
   }
   .container {
     width: 100%;
@@ -548,9 +554,21 @@
   .border-collapse {
     border-collapse: collapse;
   }
+  .origin-bottom {
+    transform-origin: bottom;
+  }
   .-translate-x-1\/2 {
     --tw-translate-x: calc(calc(1 / 2 * 100%) * -1);
     translate: var(--tw-translate-x) var(--tw-translate-y);
+  }
+  .scale-125 {
+    --tw-scale-x: 125%;
+    --tw-scale-y: 125%;
+    --tw-scale-z: 125%;
+    scale: var(--tw-scale-x) var(--tw-scale-y);
+  }
+  .scale-\[1\.2\] {
+    scale: 1.2;
   }
   .-rotate-90 {
     rotate: calc(90deg * -1);
@@ -566,6 +584,9 @@
   }
   .grid-cols-2 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .grid-cols-\[auto_auto_minmax\(0\,1fr\)\] {
+    grid-template-columns: auto auto minmax(0,1fr);
   }
   .grid-cols-\[auto_minmax\(0\,1fr\)\] {
     grid-template-columns: auto minmax(0,1fr);
@@ -675,6 +696,9 @@
   }
   .overflow-x-auto {
     overflow-x: auto;
+  }
+  .rounded {
+    border-radius: 0.25rem;
   }
   .border {
     border-style: var(--tw-border-style);
@@ -997,6 +1021,9 @@
     }
     .sm\:grid-cols-\[1fr_1fr_auto\] {
       grid-template-columns: 1fr 1fr auto;
+    }
+    .sm\:grid-cols-\[auto_auto_minmax\(0\,1fr\)_auto\] {
+      grid-template-columns: auto auto minmax(0,1fr) auto;
     }
     .sm\:grid-cols-\[auto_minmax\(0\,1fr\)\] {
       grid-template-columns: auto minmax(0,1fr);
@@ -1992,6 +2019,206 @@ main:has(.pomo-mini iframe) {
     display: none;
   }
 }
+.hp-bar .track > i {
+  background: var(--rose) repeating-linear-gradient(90deg, transparent 0 22px, var(--rose-dark) 22px 24px);
+}
+.hp-low {
+  color: var(--rose);
+}
+.hero > svg {
+  overflow: visible;
+}
+.hero > .hero-sprite {
+  animation: none;
+}
+.hero-idle .b1, .blink, .hero-cheer :is(.b1, .b2, .b3, .b4) {
+  visibility: hidden;
+}
+:is(.hero-sprite.hero-idle, .hero-sprite .hero-idle) .b0 {
+  animation: idle-in 2.4s step-end infinite;
+}
+:is(.hero-sprite.hero-idle, .hero-sprite .hero-idle) .b1 {
+  animation: idle-out 2.4s step-end infinite;
+}
+:is(.hero-sprite.hero-idle, .hero-sprite .hero-idle) .head {
+  animation: idle-head 2.4s step-end infinite;
+}
+:is(.hero-sprite.hero-idle, .hero-sprite .hero-idle) .blink {
+  animation: idle-blink 4.8s step-end infinite;
+}
+@keyframes idle-in {
+  0% {
+    visibility: visible;
+  }
+  56% {
+    visibility: hidden;
+  }
+}
+@keyframes idle-out {
+  0% {
+    visibility: hidden;
+  }
+  56% {
+    visibility: visible;
+  }
+}
+@keyframes idle-head {
+  0% {
+    transform: none;
+  }
+  56% {
+    transform: translateY(1px);
+  }
+}
+@keyframes idle-blink {
+  0% {
+    visibility: hidden;
+  }
+  40% {
+    visibility: visible;
+  }
+  43% {
+    visibility: hidden;
+  }
+}
+.hero-cheer .b0 {
+  animation: cheer-0 .6s step-end 8;
+}
+.hero-cheer .b1 {
+  animation: cheer-1 .6s step-end 8;
+}
+.hero-cheer .b2 {
+  animation: cheer-2 .6s step-end 8;
+}
+.hero-cheer .b3 {
+  animation: cheer-3 .6s step-end 8;
+}
+.hero-cheer .b4 {
+  animation: cheer-4 .6s step-end 8;
+}
+.hero-cheer .head {
+  animation: cheer-head .6s step-end 8;
+}
+@keyframes cheer-0 {
+  0%, 50% {
+    visibility: visible;
+  }
+  12.5%, 62.5% {
+    visibility: hidden;
+  }
+}
+@keyframes cheer-1 {
+  0%, 25%, 50% {
+    visibility: hidden;
+  }
+  12.5%, 37.5% {
+    visibility: visible;
+  }
+}
+@keyframes cheer-2 {
+  0%, 37.5% {
+    visibility: hidden;
+  }
+  25% {
+    visibility: visible;
+  }
+}
+@keyframes cheer-3 {
+  0%, 75% {
+    visibility: hidden;
+  }
+  62.5%, 87.5% {
+    visibility: visible;
+  }
+}
+@keyframes cheer-4 {
+  0%, 87.5% {
+    visibility: hidden;
+  }
+  75% {
+    visibility: visible;
+  }
+}
+@keyframes cheer-head {
+  0%, 50% {
+    transform: none;
+  }
+  12.5% {
+    transform: translateY(-1px);
+  }
+  62.5% {
+    transform: translateY(1px);
+  }
+}
+.levelup {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px 72px;
+  padding: 36px 26px 0;
+  color: var(--white);
+  overflow: hidden;
+  box-shadow: 6px 6px 0 var(--violet);
+  background: repeating-conic-gradient(from 4deg at 50% 100%, var(--violet-dark) 0 7deg, var(--ink) 7deg 15deg);
+}
+.levelup > div:last-child {
+  padding-bottom: 36px;
+  max-width: 520px;
+}
+.levelup .muted {
+  color: var(--mint);
+}
+.levelup-hero {
+  position: relative;
+}
+.levelup-hero > .hero {
+  display: block;
+}
+.levelup-hero .hero-shadow {
+  display: none;
+}
+.levelup-title {
+  margin: 0 0 8px;
+  font-family: var(--font-title), var(--font-text), var(--font-pixel), monospace;
+  font-size: clamp(27px, 5vw, 48px);
+  line-height: 1.15;
+  white-space: nowrap;
+  color: var(--butter);
+  text-shadow: 4px 4px 0 var(--ink);
+}
+.levelup-aura {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 200px;
+  height: 340px;
+  margin-left: -100px;
+  background: url("/scene/level-up-aura.png") 0 0 / 4800px 340px no-repeat;
+  image-rendering: pixelated;
+  animation: levelup-aura 1.7s steps(24) infinite;
+}
+@keyframes levelup-aura {
+  to {
+    background-position-x: -4800px;
+  }
+}
+.portrait {
+  display: block;
+  overflow: hidden;
+  height: 72px;
+  background: var(--violet-light);
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+.portrait > svg {
+  display: block;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-sprite, .hero-sprite *, .levelup-aura {
+    animation: none !important;
+  }
+}
 @property --tw-translate-x {
   syntax: "*";
   inherits: false;
@@ -2006,6 +2233,21 @@ main:has(.pomo-mini iframe) {
   syntax: "*";
   inherits: false;
   initial-value: 0;
+}
+@property --tw-scale-x {
+  syntax: "*";
+  inherits: false;
+  initial-value: 1;
+}
+@property --tw-scale-y {
+  syntax: "*";
+  inherits: false;
+  initial-value: 1;
+}
+@property --tw-scale-z {
+  syntax: "*";
+  inherits: false;
+  initial-value: 1;
 }
 @property --tw-rotate-x {
   syntax: "*";
@@ -2194,6 +2436,9 @@ main:has(.pomo-mini iframe) {
       --tw-translate-x: 0;
       --tw-translate-y: 0;
       --tw-translate-z: 0;
+      --tw-scale-x: 1;
+      --tw-scale-y: 1;
+      --tw-scale-z: 1;
       --tw-rotate-x: initial;
       --tw-rotate-y: initial;
       --tw-rotate-z: initial;

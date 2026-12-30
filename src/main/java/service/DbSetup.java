@@ -31,6 +31,7 @@ public final class DbSetup {
 
     public static void ensure() throws SQLException, IOException {
         createTables();
+        addHealthColumns();
         DBManager.transaction(con -> {
             seed(con);
             return null;
@@ -49,6 +50,20 @@ public final class DbSetup {
         try (Connection con = DBManager.getConnection(); Statement st = con.createStatement()) {
             for (String statement : sql.split(";")) {
                 if (!statement.isBlank()) st.executeUpdate(statement);
+            }
+        }
+    }
+
+    /** schema.sql only creates missing tables, so a database made before the health system gets its columns here. */
+    static void addHealthColumns() throws SQLException {
+        String[][] columns = {{"hp", "INT NOT NULL DEFAULT 50"}, {"hpCheckedDay", "VARCHAR(10)"}, {"fainted", "BOOLEAN NOT NULL DEFAULT FALSE"}};
+        try (Connection con = DBManager.getConnection(); Statement st = con.createStatement()) {
+            for (String[] c : columns) {
+                try {
+                    st.executeQuery("SELECT " + c[0] + " FROM User WHERE 1 = 0").close();
+                } catch (SQLException missing) {
+                    st.executeUpdate("ALTER TABLE User ADD COLUMN " + c[0] + " " + c[1]);
+                }
             }
         }
     }

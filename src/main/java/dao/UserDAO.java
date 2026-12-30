@@ -71,6 +71,31 @@ public class UserDAO extends BaseDAO {
         update("INSERT INTO OwnedItem (userId, itemId, boughtAt) VALUES (?, ?, ?)", userId, itemId, boughtAt);
     }
 
+    // ---------- health ----------
+
+    public void setHp(int userId, int hp) throws SQLException {
+        update("UPDATE User SET hp = ? WHERE id = ?", hp, userId);
+    }
+
+    /** Adds HP, never above max. */
+    public void heal(int userId, int amount, int max) throws SQLException {
+        update("UPDATE User SET hp = LEAST(hp + ?, ?) WHERE id = ?", amount, max, userId);
+    }
+
+    /** 0 HP: back to levelId with that level's starting XP, no coins, full HP, and a notice for the dashboard. */
+    public void faint(int userId, int levelId, int totalXp, int fullHp) throws SQLException {
+        update("UPDATE User SET levelId = ?, totalXp = ?, coins = 0, hp = ?, fainted = TRUE WHERE id = ?",
+                levelId, totalXp, fullHp, userId);
+    }
+
+    public void setHpCheckedDay(int userId, String day) throws SQLException {
+        update("UPDATE User SET hpCheckedDay = ? WHERE id = ?", day, userId);
+    }
+
+    public void clearFainted(int userId) throws SQLException {
+        update("UPDATE User SET fainted = FALSE WHERE id = ?", userId);
+    }
+
     public void setLevel(int userId, int levelId) throws SQLException {
         update("UPDATE User SET levelId = ? WHERE id = ?", levelId, userId);
     }
@@ -144,6 +169,7 @@ public class UserDAO extends BaseDAO {
                 rs.getString("lastActiveDate"), bool(rs, "isSuspended"),
                 instant(rs, "createdAt"));
         user.setCharacter(rs.getString("avatar"), rs.getInt("coins"));
+        user.setHealth(rs.getInt("hp"), rs.getString("hpCheckedDay"), bool(rs, "fainted"));
         return user;
     }
 }

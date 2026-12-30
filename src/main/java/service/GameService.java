@@ -73,14 +73,45 @@ public class GameService {
         User u = users.findById(userId);
         int level = levels.levelFor(u.getTotalXp());
         if (level != u.getLevelId()) users.setLevel(userId, level);
+        if (level > u.getLevelId()) users.setHp(userId, Rules.MAX_HP); // health: a level up heals fully
         return level;
     }
 
     // ---------- the "00:00 job", run lazily on every request ----------
 
     public void runMaintenance(Instant now) throws SQLException {
+        for (Map.Entry<Integer, Integer> e : tasks.overdueCountByUser(now).entrySet()) {
+            hurt(e.getKey(), e.getValue() * Rules.OVERDUE_DAMAGE);             // health: each task that goes late hurts once
+        }
         tasks.markOverdueLate(now);                                            // rule 10
         users.resetBrokenStreaks(MnTime.addDays(MnTime.dayKey(now), -1));      // rule 12
+    }
+
+    // ---------- health (HP) ----------
+
+    /** Takes HP. At 0 the character faints: one level down (XP back to that level's start), all coins lost, HP full. */
+    public void hurt(int userId, int amount) throws SQLException {
+        User u = users.findById(userId);
+        int hp = u.getHp() - amount;
+        if (hp > 0) {
+            users.setHp(userId, hp);
+            return;
+        }
+        int level = Math.max(1, u.getLevelId() - 1);
+        users.faint(userId, level, levels.find(level).getMinXp(), Rules.MAX_HP);
+    }
+
+    /** Idle drain, at most once a day per user: HP drops for each day long after the last finished task. */
+    public void drainIdle(int userId, Instant now) throws SQLException {
+        User u = users.findById(userId);
+        String today = MnTime.dayKey(now);
+        String checked = u.getHpCheckedDay();
+        if (today.equals(checked)) return;
+        users.setHpCheckedDay(userId, today);
+        if (checked == null) return; // first visit with the health system: start counting from today
+        Instant last = tasks.lastCompletedAt(userId);
+        int days = Rules.idleDays(MnTime.dayKey(last != null ? last : u.getCreatedAt()), checked, today);
+        if (days > 0) hurt(userId, days * Rules.IDLE_DAMAGE);
     }
 
     // ---------- daily quests (rule 11) ----------
@@ -152,6 +183,7 @@ public class GameService {
         if (!wasLate) {
             int streak = Rules.nextStreak(user.getStreak(), user.getLastActiveDate(), today, MnTime.addDays(today, -1));
             users.setStreak(userId, streak, today);
+            users.heal(userId, Rules.ON_TIME_HEAL, Rules.MAX_HP);             // health: finishing on time heals
         }
 
         // Steps 6c/6d: achievements, then level (once more, so a LEVEL achievement can fire).

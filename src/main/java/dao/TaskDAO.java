@@ -9,6 +9,7 @@ import java.sql.SQLException;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.EnumMap;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -70,6 +71,23 @@ public class TaskDAO extends BaseDAO {
     public void insert(int subjectId, String title, TaskType type, Instant deadline, Instant now) throws SQLException {
         update("INSERT INTO Task (subjectId, title, type, deadline, createdAt, status, xpEarned, deadlineEdited) "
                 + "VALUES (?, ?, ?, ?, ?, 'TODO', 0, 0)", subjectId, title, type, deadline, now);
+    }
+
+    /** Health: user id -> how many of their tasks are about to become LATE. Call just before markOverdueLate. */
+    public Map<Integer, Integer> overdueCountByUser(Instant now) throws SQLException {
+        Map<Integer, Integer> counts = new HashMap<>();
+        String sql = "SELECT s.userId, COUNT(*) FROM Task t JOIN Subject s ON s.id = t.subjectId "
+                + "WHERE t.status = 'TODO' AND t.deadline < ? GROUP BY s.userId";
+        try (PreparedStatement ps = prepare(sql, now); ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) counts.put(rs.getInt(1), rs.getInt(2));
+        }
+        return counts;
+    }
+
+    /** When the user last finished a task, or null if never. */
+    public Instant lastCompletedAt(int userId) throws SQLException {
+        long ms = number("SELECT COALESCE(MAX(t.completedAt), 0) FROM Task t JOIN Subject s ON s.id = t.subjectId WHERE s.userId = ?", userId);
+        return ms == 0 ? null : Instant.ofEpochMilli(ms);
     }
 
     /** Rule 10: tasks past their deadline become LATE. */
